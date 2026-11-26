@@ -11,3 +11,6 @@ spring:
     redis:
       host: localhost
       port: 6379
+server:
+  error:
+    include-message: always   # 409/404 응답에 "쿠폰이 모두 소진됐어요" 같은 이유를 담는다
