@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "title": "Design System: 선착순 쿠폰 · 예매",
+  "extensions": {
+    "colorMeta": {
+      "signal-indigo": { "role": "primary", "displayName": "시그널 인디고", "canonical": "#3b5bdb", "tonalRamp": ["oklch(22% 0.08 268)", "oklch(32% 0.13 268)", "oklch(42% 0.17 268)", "oklch(50% 0.19 268)", "oklch(62% 0.15 268)", "oklch(74% 0.10 268)", "oklch(85% 0.06 268)", "oklch(95% 0.02 268)"] },
+      "hold-amber": { "role": "secondary", "displayName": "홀드 앰버", "canonical": "#f59f00", "tonalRamp": ["oklch(25% 0.06 70)", "oklch(38% 0.10 70)", "oklch(52% 0.13 70)", "oklch(65% 0.15 70)", "oklch(76% 0.16 70)", "oklch(84% 0.12 75)", "oklch(90% 0.07 80)", "oklch(96% 0.03 85)"] },
+      "alert-red": { "role": "tertiary", "displayName": "알림 레드", "canonical": "#c92a2a", "tonalRamp": ["oklch(22% 0.07 25)", "oklch(33% 0.12 25)", "oklch(44% 0.16 25)", "oklch(53% 0.18 25)", "oklch(64% 0.15 25)", "oklch(75% 0.10 25)", "oklch(86% 0.05 25)", "oklch(95% 0.02 25)"] },
+      "mist-bg": { "role": "neutral", "displayName": "미스트 바탕", "canonical": "#f6f7f9" },
+      "panel-white": { "role": "neutral", "displayName": "패널 화이트", "canonical": "#ffffff" },
+      "ink": { "role": "neutral", "displayName": "잉크", "canonical": "#1d2330", "tonalRamp": ["oklch(15% 0.02 260)", "oklch(25% 0.02 260)", "oklch(35% 0.02 260)", "oklch(50% 0.02 260)", "oklch(62% 0.02 260)", "oklch(75% 0.01 260)", "oklch(88% 0.01 260)", "oklch(96% 0.005 260)"] },
+      "slate-muted": { "role": "neutral", "displayName": "슬레이트 뮤트", "canonical": "#667085" },
+      "hairline": { "role": "neutral", "displayName": "헤어라인", "canonical": "#e3e6eb" },
+      "night-bg": { "role": "neutral", "displayName": "밤 바탕 (다크)", "canonical": "#16181d" },
+      "night-panel": { "role": "neutral", "displayName": "밤 패널 (다크)", "canonical": "#1f232a" },
+      "night-ink": { "role": "neutral", "displayName": "밤 잉크 (다크)", "canonical": "#e8eaee" },
+      "night-muted": { "role": "neutral", "displayName": "밤 뮤트 (다크)", "canonical": "#9aa3b2" },
+      "night-hairline": { "role": "neutral", "displayName": "밤 헤어라인 (다크)", "canonical": "#313743" },
+      "night-indigo": { "role": "primary", "displayName": "밤 인디고 (다크)", "canonical": "#748ffc" },
+      "night-indigo-text": { "role": "primary", "displayName": "밤 인디고 위 글자 (다크)", "canonical": "#10131a" },
+      "night-alert": { "role": "tertiary", "displayName": "밤 알림 (다크)", "canonical": "#ff8787" },
+      "signal-indigo-text": { "role": "primary", "displayName": "인디고 위 글자", "canonical": "#ffffff" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "앱 제목 하나." },
+      "title": { "displayName": "Title", "purpose": "섹션·폼 제목(h2)." },
+      "title-sm": { "displayName": "Title small", "purpose": "카드 제목(h3)." },
+      "body": { "displayName": "Body", "purpose": "기본 문장." },
+      "body-sm": { "displayName": "Body small", "purpose": "보조 설명, 라벨, 개발자 옵션." },
+      "label": { "displayName": "Label", "purpose": "범례, 줄 이름, 무대 띠, 푸터." }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "화면의 핵심 행동 하나(쿠폰 받기, 예매하기, 결제하기).",
+      "html": "<button class=\"ds-btn-primary\">쿠폰 받기</button>",
+      "css": ".ds-btn-primary { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent, #3b5bdb); background: var(--accent, #3b5bdb); color: var(--accent-text, #fff); font-weight: 600; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "보조 행동.",
+      "html": "<button class=\"ds-btn\">취소</button>",
+      "css": ".ds-btn { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line, #e3e6eb); background: var(--card, #fff); color: var(--text, #1d2330); cursor: pointer; } .ds-btn:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Link Button",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "로그아웃, 모드 전환, 뒤로 가기.",
+      "html": "<button class=\"ds-btn-link\">← 공연 목록</button>",
+      "css": ".ds-btn-link { font: inherit; border: none; background: none; padding: 4px; color: var(--accent, #3b5bdb); cursor: pointer; } .ds-btn-link:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "라벨이 위에 쌓이는 입력창.",
+      "html": "<label class=\"ds-field\">이메일<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--text, #1d2330); } .ds-input { font: inherit; padding: 8px 10px; border: 1px solid var(--line, #e3e6eb); border-radius: 8px; background: var(--bg, #f6f7f9); color: inherit; } .ds-input:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "쿠폰 / 공연 예매 전환.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-active\">선착순 쿠폰</button><button class=\"ds-tab\">공연 예매</button></nav>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line, #e3e6eb); } .ds-tab { font: inherit; border: none; border-bottom: 2px solid transparent; background: none; padding: 8px 12px; color: var(--muted, #667085); cursor: pointer; } .ds-tab-active { color: var(--text, #1d2330); border-bottom-color: var(--accent, #3b5bdb); font-weight: 600; } .ds-tab:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Admin Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "관리자 표시.",
+      "html": "<span class=\"ds-badge\">관리자</span>",
+      "css": ".ds-badge { padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--accent, #3b5bdb); color: var(--accent-text, #fff); }"
+    },
+    {
+      "name": "Coupon Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "남은 수량과 진행 막대, 받기 버튼.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">겨울 할인 쿠폰</h3><p class=\"ds-muted\">남은 수량 <strong>37</strong> / 100</p><progress class=\"ds-progress\" value=\"63\" max=\"100\"></progress><button class=\"ds-btn-primary\">쿠폰 받기</button></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; background: var(--card, #fff); border: 1px solid var(--line, #e3e6eb); border-radius: 12px; padding: 16px; color: var(--text, #1d2330); max-width: 240px; } .ds-card-title { font-size: 1rem; margin: 0; } .ds-muted { color: var(--muted, #667085); margin: 0; font-size: 0.9rem; } .ds-progress { width: 100%; height: 8px; accent-color: var(--accent, #3b5bdb); } .ds-btn-primary { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent, #3b5bdb); background: var(--accent, #3b5bdb); color: var(--accent-text, #fff); font-weight: 600; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Seat Map",
+      "kind": "custom",
+      "refersTo": "seat-available",
+      "description": "의자 모양 좌석 네 가지 상태와 무대 띠.",
+      "html": "<div class=\"ds-stage\">무대</div><div class=\"ds-seat-row\"><span class=\"ds-row-label\">A</span><button class=\"ds-seat\">1</button><button class=\"ds-seat ds-seat-mine\">2</button><button class=\"ds-seat ds-seat-held\" disabled>3</button><button class=\"ds-seat ds-seat-reserved\" disabled>4</button></div>",
+      "css": ".ds-stage { margin: 0 auto 12px; max-width: 320px; text-align: center; padding: 4px; border-radius: 6px; background: var(--line, #e3e6eb); color: var(--muted, #667085); font-size: 0.8rem; } .ds-seat-row { display: flex; gap: 4px; justify-content: center; } .ds-row-label { width: 18px; font-size: 0.8rem; color: var(--muted, #667085); align-self: center; } .ds-seat { width: 30px; height: 30px; padding: 0; font: inherit; font-size: 0.7rem; border-radius: 6px 6px 3px 3px; border: 1px solid var(--line, #e3e6eb); background: var(--card, #fff); color: var(--text, #1d2330); cursor: pointer; } .ds-seat:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; } .ds-seat-mine { background: var(--accent, #3b5bdb); border-color: var(--accent, #3b5bdb); color: var(--accent-text, #fff); } .ds-seat-held { background: #f59f00; border-color: #f59f00; cursor: not-allowed; } .ds-seat-reserved { background: var(--line, #e3e6eb); color: var(--muted, #667085); cursor: not-allowed; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "투명한 계기판 (The Glass Dashboard)",
+    "overview": "이 화면은 계기판입니다. 남은 수량, 내 앞의 대기 인원, 좌석 하나하나의 상태처럼 서버 안에서 벌어지는 일이 장식 없이 그대로 보여야 합니다. 바탕은 옅은 회색, 그 위의 흰 패널은 가는 테두리로만 구분합니다. 색은 신호에만 씁니다: 인디고는 \"누를 수 있음 / 내 것\", 호박색은 \"다른 사람이 잡는 중\", 빨강은 \"실패\"입니다.\n\n밀도는 한 줄로 쌓이는 단일 컬럼(최대 720px)입니다. 휴대폰에서도 같은 흐름이 그대로 이어집니다. 글꼴은 운영체제 기본 글꼴(맑은 고딕 포함)을 쓰고, 다크 모드는 `prefers-color-scheme`으로 자동 전환됩니다.\n\n컴포넌트는 **또렷하고 확신 있게** 보입니다. 화면마다 핵심 행동(쿠폰 받기, 예매하기, 결제하기)은 꽉 찬 인디고 버튼 하나뿐이고, 나머지는 테두리 버튼이나 링크로 물러납니다.",
+    "keyCharacteristics": [
+      "그림자 없이 테두리(1px)와 색면만으로 층을 나눔",
+      "인디고 하나가 행동과 \"내 것\"을 동시에 표시",
+      "상태는 색 + 글자 라벨로 함께 표시 (범례, aria-label)",
+      "단일 컬럼 720px, 카드 그리드는 200px 이상 자동 채움",
+      "라이트/다크 토큰 쌍이 자동 전환"
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "인디고는 행동과 소유에만 씁니다. 장식용 인디고 면이나 제목 색으로 쓰지 않습니다.", "section": "colors" },
+      { "name": "The Paired Token Rule", "body": "새 색을 추가하면 라이트·다크 두 값을 `:root` 변수로 함께 정의합니다. 홀드 앰버처럼 하드코딩하지 않습니다.", "section": "colors" },
+      { "name": "The Number Leads Rule", "body": "숫자가 답인 곳(남은 수량, 내 앞 인원)은 숫자만 `<strong>`으로 굵게 해 문장 속에서 먼저 읽히게 합니다.", "section": "typography" },
+      { "name": "The Hairline Only Rule", "body": "층 구분은 `1px solid var(--line)`로 합니다. `box-shadow`를 추가하지 않습니다.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** 새 색은 `index.css`의 `:root`와 다크 모드 블록에 쌍으로 추가하세요.",
+      "**Do** 화면마다 꽉 찬 인디고 버튼은 핵심 행동 하나에만 쓰세요.",
+      "**Do** 상태를 색으로 표시할 때는 글자 라벨(범례, `aria-label`, 버튼 문구)도 함께 주세요.",
+      "**Do** 좁은 화면 대응은 `flex-wrap`, `auto-fill` 그리드, 가로 스크롤로 하세요.",
+      "**Do** 포커스는 2px 인디고 외곽선(2px offset) 규칙을 따르세요."
+    ],
+    "donts": [
+      "**Don't** `box-shadow`나 그라데이션으로 층을 만들지 마세요. 헤어라인과 색면만 씁니다.",
+      "**Don't** 인디고를 장식이나 제목 색으로 쓰지 마세요.",
+      "**Don't** 단일 컬럼 720px 폭을 넘는 다단 레이아웃을 사용자 흐름에 넣지 마세요."
+    ]
+  }
+}
