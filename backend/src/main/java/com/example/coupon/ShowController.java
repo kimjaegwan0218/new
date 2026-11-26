@@ -30,11 +30,11 @@ public class ShowController {
     }
 
     record CreateRequest(@NotBlank String title, @NotNull LocalDateTime startsAt,
-            @Min(1) @Max(26) int rows, @Min(1) @Max(30) int cols) {}
+            @Min(100) @Max(1_000_000) int price, @Min(1) @Max(26) int rows, @Min(1) @Max(30) int cols) {}
 
     @PostMapping("/api/shows")
     public Map<String, Object> create(@Valid @RequestBody CreateRequest req) {
-        return view(service.create(req.title(), req.startsAt(), req.rows(), req.cols()));
+        return view(service.create(req.title(), req.startsAt(), req.price(), req.rows(), req.cols()));
     }
 
     @GetMapping("/api/shows")
@@ -81,11 +81,6 @@ public class ShowController {
         service.cancel(id, seatId, memberId);
     }
 
-    @PostMapping("/api/shows/{id}/seats/{seatId}/confirm")
-    public void confirm(@PathVariable Long id, @PathVariable Long seatId, @AuthenticationPrincipal Long memberId) {
-        service.confirm(id, seatId, memberId);
-    }
-
     @GetMapping("/api/me/reservations")
     public List<Map<String, Object>> myReservations(@AuthenticationPrincipal Long memberId) {
         return service.mine(memberId).stream().map(s -> {
@@ -103,6 +98,6 @@ public class ShowController {
     }
 
     private Map<String, Object> view(Show s) {
-        return Map.of("id", s.getId(), "title", s.getTitle(), "startsAt", s.getStartsAt().toString());
+        return Map.of("id", s.getId(), "title", s.getTitle(), "startsAt", s.getStartsAt().toString(), "price", s.getPrice());
     }
 }

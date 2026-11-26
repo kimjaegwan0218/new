@@ -21,3 +21,8 @@ app:
     secret: ${JWT_SECRET:dev-only-secret-please-override-in-production-0123456789}
   queue:
     batch-size: 50   # 1초마다 대기열에서 입장시키는 인원
+  toss:
+    # 토스페이먼츠 개발자 문서에 공개된 결제위젯 "테스트" 키 (실제 돈이 나가지 않음).
+    # 내 테스트 키나 운영(live_) 키는 환경변수 TOSS_CLIENT_KEY / TOSS_SECRET_KEY로 넣는다. 시크릿 키는 절대 커밋하지 않는다.
+    client-key: ${TOSS_CLIENT_KEY:test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm}
+    secret-key: ${TOSS_SECRET_KEY:test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6}

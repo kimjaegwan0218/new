@@ -18,16 +18,19 @@ public class Show {
 
     private String title;
     private LocalDateTime startsAt;
+    private int price; // 좌석 1석 가격(원)
 
     protected Show() {
     }
 
-    public Show(String title, LocalDateTime startsAt) {
+    public Show(String title, LocalDateTime startsAt, int price) {
         this.title = title;
         this.startsAt = startsAt;
+        this.price = price;
     }
 
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public LocalDateTime getStartsAt() { return startsAt; }
+    public int getPrice() { return price; }
 }

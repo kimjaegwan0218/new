@@ -65,3 +65,12 @@ label.inline input { width: 70px; }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .legend i.seat { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); }
 .mine li button { padding: 4px 12px; }
+
+/* 결제 */
+.pay-summary { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.total { justify-content: space-between; align-items: center; }
+.checkout { margin-top: 12px; }
+.checkout #payment-method, .checkout #agreement { margin: 0 -16px; }
+.result-page { margin-top: 32px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.result-page h2, .result-page p { margin: 0; }
+.button-link { margin-top: 8px; color: var(--accent); font-weight: 600; }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import './App.css'
 import { api } from './api'
 import ShowsPage from './ShowsPage'
+import PaymentResult from './PaymentResult'
 
 const STRATEGIES = {
   'redis-atomic': 'Redis 원자 연산',
@@ -144,7 +145,9 @@ function App() {
         )}
       </header>
 
-      {!auth ? (
+      {window.location.pathname.startsWith('/payment/') ? (
+        <PaymentResult auth={auth} />
+      ) : !auth ? (
         <LoginForm onLogin={login} />
       ) : (
         <>

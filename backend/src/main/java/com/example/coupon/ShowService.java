@@ -26,8 +26,8 @@ public class ShowService {
 
     // rows x cols 좌석을 A1, A2 ... 처럼 만든다.
     @Transactional
-    public Show create(String title, LocalDateTime startsAt, int rows, int cols) {
-        Show show = shows.save(new Show(title, startsAt));
+    public Show create(String title, LocalDateTime startsAt, int price, int rows, int cols) {
+        Show show = shows.save(new Show(title, startsAt, price));
         List<Seat> list = new ArrayList<>();
         for (int r = 0; r < rows; r++) {
             for (int c = 1; c <= cols; c++) {
@@ -68,15 +68,6 @@ public class ShowService {
         }
     }
 
-    // 가짜 결제: 실제 결제(PG) 없이 바로 예매 완료로 바꾼다.
-    @Transactional
-    public void confirm(Long showId, Long seatId, Long memberId) {
-        requirePass(showId, memberId);
-        if (seats.confirm(showId, seatId, memberId, LocalDateTime.now()) == 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "선택 시간(5분)이 지났거나 내가 고른 좌석이 아니에요");
-        }
-    }
-
     @Transactional
     public void cancel(Long showId, Long seatId, Long memberId) {
         if (seats.cancel(showId, seatId, memberId) == 0) {
@@ -89,7 +80,7 @@ public class ShowService {
         return seats.findMine(memberId, LocalDateTime.now());
     }
 
-    private void requirePass(Long showId, Long memberId) {
+    void requirePass(Long showId, Long memberId) {
         if (!queue.hasPass(showId, memberId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "대기열을 먼저 통과해 주세요");
         }

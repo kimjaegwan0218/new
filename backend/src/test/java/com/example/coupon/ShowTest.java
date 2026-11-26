@@ -40,19 +40,17 @@ class ShowTest {
     }
 
     @Test
-    void 좌석을_잡고_결제하면_예매가_완료된다() {
+    void 좌석을_잡으면_다른_사람은_잡을_수_없다() {
         Long show = newShow();
         Long seat = firstSeat(show);
         pass(show, 1L, 2L);
 
         service.hold(show, seat, 1L);
         assertThatThrownBy(() -> service.hold(show, seat, 2L)).hasMessageContaining("이미 선택된");
-        assertThatThrownBy(() -> service.confirm(show, seat, 2L)).hasMessageContaining("내가 고른 좌석이 아니에요");
-
-        service.confirm(show, seat, 1L);
+        assertThatThrownBy(() -> service.cancel(show, seat, 2L)).hasMessageContaining("취소할 수 있는"); // 남의 좌석은 취소 불가
         assertThat(service.mine(1L)).filteredOn(x -> x.getId().equals(seat))
-                .extracting(Seat::getStatus).containsExactly(Seat.Status.RESERVED);
-        assertThatThrownBy(() -> service.cancel(show, seat, 1L)).hasMessageContaining("취소할 수 있는"); // 결제 후엔 취소 불가
+                .extracting(Seat::getStatus).containsExactly(Seat.Status.HELD);
+        // 결제(토스) 흐름은 PaymentTest에서 확인한다.
     }
 
     @Test
@@ -71,8 +69,7 @@ class ShowTest {
         jdbc.update("update seat set held_until = ? where id = ?", LocalDateTime.now().minusSeconds(1), seat); // 5분 지난 척
 
         service.hold(show, seat, 2L);
-        assertThatThrownBy(() -> service.confirm(show, seat, 1L)).isNotNull(); // 늦은 1번은 결제 불가
-        service.confirm(show, seat, 2L);
+        assertThat(service.mine(1L)).noneMatch(x -> x.getId().equals(seat)); // 늦은 1번에게서는 사라진다
     }
 
     @Test
@@ -151,7 +148,7 @@ class ShowTest {
     }
 
     private Long newShow() {
-        return service.create("테스트 공연", LocalDateTime.now().plusDays(1), 2, 5).getId();
+        return service.create("테스트 공연", LocalDateTime.now().plusDays(1), 10000, 2, 5).getId();
     }
 
     private Long firstSeat(Long show) {

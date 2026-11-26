@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
+import TossCheckout from './TossCheckout'
+
+const won = (n) => `${n.toLocaleString()}원`
 
 const STATUS_LABEL = { AVAILABLE: '빈 좌석', HELD: '다른 사람이 선택 중', RESERVED: '예매 완료' }
 
@@ -14,11 +17,12 @@ function CreateShowForm({ token, onCreated }) {
   const [startsAt, setStartsAt] = useState('')
   const [rows, setRows] = useState(5)
   const [cols, setCols] = useState(10)
+  const [price, setPrice] = useState(10000)
   const [message, setMessage] = useState('')
 
   const submit = async (e) => {
     e.preventDefault()
-    const r = await api('/api/shows', { body: { title, startsAt, rows: Number(rows), cols: Number(cols) }, token })
+    const r = await api('/api/shows', { body: { title, startsAt, price: Number(price), rows: Number(rows), cols: Number(cols) }, token })
     setMessage(r.ok ? `"${r.data.title}" 공연을 만들었어요 (${rows * cols}석)` : r.message)
     if (r.ok) {
       setTitle('')
@@ -34,6 +38,9 @@ function CreateShowForm({ token, onCreated }) {
         <input type="datetime-local" aria-label="공연 시작 시각" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
       </div>
       <div className="row">
+        <label className="inline">
+          1석 가격 <input type="number" min="100" step="100" value={price} onChange={(e) => setPrice(e.target.value)} required />
+        </label>
         <label className="inline">
           줄(A~Z) <input type="number" min="1" max="26" value={rows} onChange={(e) => setRows(e.target.value)} required />
         </label>
@@ -54,6 +61,7 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
   const [seats, setSeats] = useState([])
   const [message, setMessage] = useState('')
   const [now, setNow] = useState(() => Date.now())
+  const [checkout, setCheckout] = useState(null)
   const allowed = queue?.status === 'ALLOWED'
 
   // 들어오자마자 줄을 선다. 이미 줄에 있거나 입장권이 있으면 그대로 유지된다.
@@ -108,11 +116,20 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
   const myHeld = seats.filter((s) => s.mine && s.status === 'HELD')
   const myReserved = seats.filter((s) => s.mine && s.status === 'RESERVED')
 
+  // 결제 주문은 서버가 만든다 (금액도 서버가 계산). 그다음 토스 결제위젯을 연다.
+  const startPayment = async () => {
+    const r = await api('/api/payments/orders', { body: { showId: show.id, seatIds: myHeld.map((s) => s.id) }, token })
+    if (r.status === 401) return onUnauthorized()
+    if (r.ok) setCheckout(r.data)
+    else setMessage(r.message)
+    loadSeats()
+  }
+
   return (
     <section>
       <button className="link" onClick={onBack}>← 공연 목록</button>
       <h2>{show.title}</h2>
-      <p className="muted">{new Date(show.startsAt).toLocaleString()}</p>
+      <p className="muted">{new Date(show.startsAt).toLocaleString()} · 1석 {won(show.price)}</p>
 
       {!queue && <p>대기열에 들어가는 중...</p>}
       {queue?.status === 'WAITING' && (
@@ -153,18 +170,23 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
             <span><i className="seat reserved" /> 예매 완료</span>
           </div>
 
-          {myHeld.length > 0 && (
-            <ul className="mine">
-              {myHeld.map((s) => (
-                <li key={s.id}>
-                  <span>{s.seatNo} · 남은 시간 {remaining(s.heldUntil, now)}</span>
-                  <button className="primary" onClick={() => act(`${s.id}/confirm`, 'POST', `${s.seatNo} 예매 완료!`)}>
-                    결제하기
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {myHeld.length > 0 && !checkout && (
+            <div className="card pay-summary">
+              <ul className="mine">
+                {myHeld.map((s) => (
+                  <li key={s.id}>
+                    <span>{s.seatNo}</span>
+                    <span className="muted">남은 시간 {remaining(s.heldUntil, now)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="row total">
+                <span>합계 <strong>{won(show.price * myHeld.length)}</strong> ({myHeld.length}석)</span>
+                <button className="primary" onClick={startPayment}>결제하기</button>
+              </div>
+            </div>
           )}
+          {checkout && <TossCheckout order={checkout} onClose={() => setCheckout(null)} />}
           {myReserved.length > 0 && <p>예매 완료: {myReserved.map((s) => s.seatNo).join(', ')}</p>}
         </>
       )}
@@ -203,7 +225,7 @@ export default function ShowsPage({ auth, onUnauthorized }) {
           {shows.map((s) => (
             <article key={s.id} className="card coupon">
               <h3>{s.title}</h3>
-              <p className="muted">{new Date(s.startsAt).toLocaleString()}</p>
+              <p className="muted">{new Date(s.startsAt).toLocaleString()} · 1석 {won(s.price)}</p>
               <button className="primary" onClick={() => setSelected(s)}>예매하기</button>
             </article>
           ))}

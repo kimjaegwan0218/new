@@ -22,14 +22,22 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
             """)
     int hold(Long showId, Long seatId, Long memberId, LocalDateTime now, LocalDateTime until);
 
-    // 내가 잡았고 아직 5분이 안 지난 좌석만 결제 완료로 바꾼다.
+    // 결제창으로 넘어가기 직전: 내가 잡은(아직 유효한) 좌석들의 만료 시각을 결제 시간만큼 늘린다.
+    @Modifying
+    @Query("""
+            update Seat s set s.heldUntil = :until
+            where s.id in :seatIds and s.showId = :showId and s.heldBy = :memberId
+              and s.status = com.example.coupon.Seat.Status.HELD and s.heldUntil >= :now
+            """)
+    int extendHold(Long showId, List<Long> seatIds, Long memberId, LocalDateTime now, LocalDateTime until);
+
+    // 토스 승인 성공 뒤: 아직 내가 잡고 있는 좌석만 예매 완료로 바꾼다. 바뀐 수가 모자라면 결제를 취소한다.
     @Modifying
     @Query("""
             update Seat s set s.status = com.example.coupon.Seat.Status.RESERVED
-            where s.id = :seatId and s.showId = :showId and s.heldBy = :memberId
-              and s.status = com.example.coupon.Seat.Status.HELD and s.heldUntil >= :now
+            where s.id in :seatIds and s.heldBy = :memberId and s.status = com.example.coupon.Seat.Status.HELD
             """)
-    int confirm(Long showId, Long seatId, Long memberId, LocalDateTime now);
+    int reserve(List<Long> seatIds, Long memberId);
 
     @Modifying
     @Query("""
