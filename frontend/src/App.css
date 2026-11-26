@@ -38,3 +38,30 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .dev summary { cursor: pointer; color: var(--muted); }
 .dev > *:not(summary) { margin-top: 8px; }
 footer { margin-top: 40px; font-size: 0.8rem; color: var(--muted); }
+
+/* 탭 */
+.tabs { display: flex; gap: 4px; margin-top: 20px; border-bottom: 1px solid var(--line); }
+.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 12px; color: var(--muted); }
+.tabs button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+label.inline { flex-direction: row; align-items: center; gap: 6px; }
+label.inline input { width: 70px; }
+
+/* 대기열 */
+.waiting { text-align: center; padding: 28px 16px; }
+.waiting .big { font-size: 1.4rem; margin: 0 0 6px; }
+
+/* 좌석 배치도 */
+.stage { margin: 16px auto 12px; max-width: 320px; text-align: center; padding: 4px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 0.8rem; }
+.seatmap { overflow-x: auto; padding-bottom: 4px; }
+.seat-row { display: flex; gap: 4px; margin-bottom: 4px; justify-content: center; min-width: max-content; }
+.row-label { width: 18px; font-size: 0.8rem; color: var(--muted); align-self: center; }
+.seat { width: 30px; height: 30px; padding: 0; font-size: 0.7rem; border-radius: 6px 6px 3px 3px; }
+.seat.available { background: var(--card); }
+.seat.mine { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.seat.held { background: #f59f00; border-color: #f59f00; }
+.seat.reserved { background: var(--line); color: var(--muted); }
+.seat:disabled { opacity: 1; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 12px 0; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend i.seat { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); }
+.mine li button { padding: 4px 12px; }

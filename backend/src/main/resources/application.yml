@@ -19,3 +19,5 @@ app:
   jwt:
     # 개발용 기본값. 운영에서는 반드시 환경변수 JWT_SECRET(32자 이상)으로 바꿔야 한다.
     secret: ${JWT_SECRET:dev-only-secret-please-override-in-production-0123456789}
+  queue:
+    batch-size: 50   # 1초마다 대기열에서 입장시키는 인원

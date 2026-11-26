@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api } from './api'
+
+const STATUS_LABEL = { AVAILABLE: '빈 좌석', HELD: '다른 사람이 선택 중', RESERVED: '예매 완료' }
+
+// 서버 시각 문자열(예: 2026-11-27T01:05:00)까지 남은 시간을 "4:59"처럼 보여 준다.
+function remaining(until, now) {
+  const sec = Math.max(0, Math.floor((new Date(until) - now) / 1000))
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+}
+
+function CreateShowForm({ token, onCreated }) {
+  const [title, setTitle] = useState('')
+  const [startsAt, setStartsAt] = useState('')
+  const [rows, setRows] = useState(5)
+  const [cols, setCols] = useState(10)
+  const [message, setMessage] = useState('')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const r = await api('/api/shows', { body: { title, startsAt, rows: Number(rows), cols: Number(cols) }, token })
+    setMessage(r.ok ? `"${r.data.title}" 공연을 만들었어요 (${rows * cols}석)` : r.message)
+    if (r.ok) {
+      setTitle('')
+      onCreated()
+    }
+  }
+
+  return (
+    <form className="card create" onSubmit={submit}>
+      <h2>공연 만들기 <span className="badge">관리자</span></h2>
+      <div className="row">
+        <input placeholder="공연 이름" aria-label="공연 이름" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <input type="datetime-local" aria-label="공연 시작 시각" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
+      </div>
+      <div className="row">
+        <label className="inline">
+          줄(A~Z) <input type="number" min="1" max="26" value={rows} onChange={(e) => setRows(e.target.value)} required />
+        </label>
+        <label className="inline">
+          한 줄 좌석 <input type="number" min="1" max="30" value={cols} onChange={(e) => setCols(e.target.value)} required />
+        </label>
+        <button type="submit" className="primary">만들기</button>
+      </div>
+      {message && <p role="status">{message}</p>}
+    </form>
+  )
+}
+
+// 대기열 → 좌석 선택 → 결제까지 한 공연 화면
+function ShowDetail({ show, auth, onBack, onUnauthorized }) {
+  const token = auth.token
+  const [queue, setQueue] = useState(null)
+  const [seats, setSeats] = useState([])
+  const [message, setMessage] = useState('')
+  const [now, setNow] = useState(() => Date.now())
+  const allowed = queue?.status === 'ALLOWED'
+
+  // 들어오자마자 줄을 선다. 이미 줄에 있거나 입장권이 있으면 그대로 유지된다.
+  useEffect(() => {
+    api(`/api/shows/${show.id}/queue`, { body: null, token }).then((r) => {
+      if (r.status === 401) onUnauthorized()
+      else setQueue(r.ok ? r.data : null)
+    })
+  }, [show.id, token, onUnauthorized])
+
+  // 기다리는 동안 1초마다 내 순번을 다시 묻는다.
+  useEffect(() => {
+    if (queue?.status !== 'WAITING') return
+    const timer = setInterval(() => {
+      api(`/api/shows/${show.id}/queue`, { token }).then((r) => r.ok && setQueue(r.data))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [queue?.status, show.id, token])
+
+  const loadSeats = useCallback(() => {
+    api(`/api/shows/${show.id}/seats`, { token }).then((r) => r.ok && setSeats(r.data))
+  }, [show.id, token])
+
+  // 입장하면 좌석을 불러오고, 다른 사람의 선택이 보이도록 3초마다 새로 고친다.
+  useEffect(() => {
+    if (!allowed) return
+    loadSeats()
+    const timer = setInterval(loadSeats, 3000)
+    return () => clearInterval(timer)
+  }, [allowed, loadSeats])
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const act = async (path, method, okMessage) => {
+    const r = await api(`/api/shows/${show.id}/seats/${path}`, { body: method === 'POST' ? null : undefined, method, token })
+    if (r.status === 401) return onUnauthorized()
+    setMessage(r.ok ? okMessage : r.message)
+    loadSeats()
+  }
+
+  const clickSeat = (seat) => {
+    if (seat.mine && seat.status === 'HELD') act(`${seat.id}/hold`, 'DELETE', `${seat.seatNo} 선택을 취소했어요`)
+    else if (seat.status === 'AVAILABLE') act(`${seat.id}/hold`, 'POST', `${seat.seatNo} 좌석을 5분간 잡아 뒀어요. 결제해 주세요`)
+  }
+
+  const rows = Object.entries(
+    seats.reduce((acc, s) => ({ ...acc, [s.seatNo[0]]: [...(acc[s.seatNo[0]] || []), s] }), {}),
+  )
+  const myHeld = seats.filter((s) => s.mine && s.status === 'HELD')
+  const myReserved = seats.filter((s) => s.mine && s.status === 'RESERVED')
+
+  return (
+    <section>
+      <button className="link" onClick={onBack}>← 공연 목록</button>
+      <h2>{show.title}</h2>
+      <p className="muted">{new Date(show.startsAt).toLocaleString()}</p>
+
+      {!queue && <p>대기열에 들어가는 중...</p>}
+      {queue?.status === 'WAITING' && (
+        <div className="card waiting" role="status">
+          <p className="big">내 앞에 <strong>{queue.rank - 1}</strong>명</p>
+          <p className="muted">전체 대기 {queue.total}명 · 순서가 되면 자동으로 좌석 화면이 열려요. 새로고침해도 순번은 유지돼요.</p>
+        </div>
+      )}
+
+      {allowed && (
+        <>
+          <p className="muted">입장 완료 · 좌석은 한 사람당 4석까지, 선택 후 5분 안에 결제해야 해요.</p>
+          {message && <p className="result" role="status">{message}</p>}
+          <div className="stage">무대</div>
+          <div className="seatmap">
+            {rows.map(([row, list]) => (
+              <div key={row} className="seat-row">
+                <span className="row-label">{row}</span>
+                {list.map((s) => (
+                  <button
+                    key={s.id}
+                    className={`seat ${s.mine ? 'mine' : s.status.toLowerCase()}`}
+                    disabled={!s.mine && s.status !== 'AVAILABLE'}
+                    title={`${s.seatNo} · ${s.mine ? '내 좌석' : STATUS_LABEL[s.status]}`}
+                    aria-label={`${s.seatNo} ${s.mine ? '내 좌석' : STATUS_LABEL[s.status]}`}
+                    onClick={() => clickSeat(s)}
+                  >
+                    {s.seatNo.slice(1)}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="legend">
+            <span><i className="seat available" /> 빈 좌석</span>
+            <span><i className="seat mine" /> 내 좌석</span>
+            <span><i className="seat held" /> 선택 중</span>
+            <span><i className="seat reserved" /> 예매 완료</span>
+          </div>
+
+          {myHeld.length > 0 && (
+            <ul className="mine">
+              {myHeld.map((s) => (
+                <li key={s.id}>
+                  <span>{s.seatNo} · 남은 시간 {remaining(s.heldUntil, now)}</span>
+                  <button className="primary" onClick={() => act(`${s.id}/confirm`, 'POST', `${s.seatNo} 예매 완료!`)}>
+                    결제하기
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {myReserved.length > 0 && <p>예매 완료: {myReserved.map((s) => s.seatNo).join(', ')}</p>}
+        </>
+      )}
+    </section>
+  )
+}
+
+export default function ShowsPage({ auth, onUnauthorized }) {
+  const [shows, setShows] = useState([])
+  const [selected, setSelected] = useState(null)
+  const [mine, setMine] = useState([])
+
+  const load = useCallback(async () => {
+    const list = await api('/api/shows')
+    if (list.ok) setShows(list.data)
+    const my = await api('/api/me/reservations', { token: auth.token })
+    if (my.status === 401) onUnauthorized()
+    else if (my.ok) setMine(my.data)
+  }, [auth.token, onUnauthorized])
+
+  useEffect(() => {
+    load()
+  }, [load, selected])
+
+  if (selected) {
+    return <ShowDetail show={selected} auth={auth} onBack={() => setSelected(null)} onUnauthorized={onUnauthorized} />
+  }
+
+  return (
+    <>
+      {auth.role === 'ADMIN' && <CreateShowForm token={auth.token} onCreated={load} />}
+      <section>
+        <h2>공연</h2>
+        {shows.length === 0 && <p className="muted">아직 공연이 없어요.</p>}
+        <div className="grid">
+          {shows.map((s) => (
+            <article key={s.id} className="card coupon">
+              <h3>{s.title}</h3>
+              <p className="muted">{new Date(s.startsAt).toLocaleString()}</p>
+              <button className="primary" onClick={() => setSelected(s)}>예매하기</button>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>내 예매</h2>
+        {mine.length === 0 ? (
+          <p className="muted">예매한 좌석이 없어요.</p>
+        ) : (
+          <ul className="mine">
+            {mine.map((m) => (
+              <li key={m.seatId}>
+                <span>{m.title} · {m.seatNo}</span>
+                <span className="muted">{m.status === 'RESERVED' ? '예매 완료' : '결제 대기'}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )
+}

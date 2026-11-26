@@ -12,3 +12,6 @@ coupon:
 app:
   jwt:
     secret: test-secret-for-unit-tests-only-0123456789abcdef
+  queue:
+    interval-ms: 3600000   # 테스트에서는 자동 입장을 끄고 tick()을 직접 부른다
+    batch-size: 50

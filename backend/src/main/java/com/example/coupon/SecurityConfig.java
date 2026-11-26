@@ -35,8 +35,9 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/health", "/api/auth/**", "/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/coupons/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/coupons").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/shows/*/queue").authenticated() // 내 순번은 로그인해야 안다
+                        .requestMatchers(HttpMethod.GET, "/api/coupons/**", "/api/shows/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/coupons", "/api/shows").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(new JwtFilter(jwt), UsernamePasswordAuthenticationFilter.class)

@@ -1,27 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import './App.css'
+import { api } from './api'
+import ShowsPage from './ShowsPage'
 
 const STRATEGIES = {
   'redis-atomic': 'Redis 원자 연산',
   'redis-lock': 'Redis 분산락',
   'db-lock': 'DB 비관적 락',
   none: '락 없음 (버그 재현)',
-}
-
-// 모든 API 호출: 토큰이 있으면 Authorization 헤더를 붙이고, 에러면 서버가 보낸 이유를 꺼낸다.
-async function api(path, { body, token } = {}) {
-  const headers = {}
-  if (body) headers['Content-Type'] = 'application/json'
-  if (token) headers.Authorization = `Bearer ${token}`
-  const res = await fetch(path, { method: body !== undefined ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) })
-  const text = await res.text()
-  let data = null
-  try {
-    data = text ? JSON.parse(text) : null
-  } catch {
-    // JSON이 아닌 응답(예: 프록시 오류)은 무시
-  }
-  return { ok: res.ok, status: res.status, data, message: data?.message || `오류 (${res.status})` }
 }
 
 function LoginForm({ onLogin }) {
@@ -106,6 +92,7 @@ function App() {
   const [mine, setMine] = useState([])
   const [strategy, setStrategy] = useState('redis-atomic')
   const [result, setResult] = useState('')
+  const [tab, setTab] = useState('coupons')
 
   const login = (data) => {
     localStorage.setItem('auth', JSON.stringify(data))
@@ -148,7 +135,7 @@ function App() {
   return (
     <main>
       <header>
-        <h1>선착순 쿠폰</h1>
+        <h1>선착순 쿠폰 · 예매</h1>
         {auth && (
           <div className="who">
             <span>{auth.email}{auth.role === 'ADMIN' && <span className="badge">관리자</span>}</span>
@@ -161,6 +148,15 @@ function App() {
         <LoginForm onLogin={login} />
       ) : (
         <>
+          <nav className="tabs">
+            <button className={tab === 'coupons' ? 'active' : ''} onClick={() => setTab('coupons')}>선착순 쿠폰</button>
+            <button className={tab === 'shows' ? 'active' : ''} onClick={() => setTab('shows')}>공연 예매</button>
+          </nav>
+
+          {tab === 'shows' ? (
+            <ShowsPage auth={auth} onUnauthorized={logout} />
+          ) : (
+          <>
           {auth.role === 'ADMIN' && <CreateCouponForm token={auth.token} onCreated={load} />}
 
           <section>
@@ -214,6 +210,8 @@ function App() {
             </label>
             <p className="muted">한 쿠폰에는 한 가지 방식만 쓰세요. 섞으면 Redis와 DB의 재고가 어긋납니다.</p>
           </details>
+          </>
+          )}
         </>
       )}
 
