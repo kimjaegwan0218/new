@@ -33,6 +33,21 @@ docker-compose.yml  MySQL(3307), Redis(6379)
    ```
 4. 브라우저에서 http://localhost:5173 을 열면 backend, mysql, redis 모두 "연결됨"이 보여야 합니다.
 
+## 로그인과 관리자 계정
+- 화면에서 "회원가입"을 누르고 이메일과 8자 이상 비밀번호로 가입하면 바로 로그인됩니다.
+- **관리자**: `admin@example.com`으로 가입한 계정이 관리자(ADMIN)가 되어 쿠폰을 만들 수 있습니다.
+  다른 이메일을 쓰려면 `backend/src/main/resources/application.yml`의 `app.admin-email`을 바꾸세요.
+- 로그인하면 서버가 JWT 토큰(1시간 유효)을 주고, 화면은 이후 요청마다 `Authorization: Bearer 토큰`을 붙입니다.
+  1시간이 지나면 다시 로그인해야 합니다 (리프레시 토큰은 아직 없음).
+- 운영에 올릴 때는 환경변수 `JWT_SECRET`(32자 이상)을 꼭 따로 설정하세요. 설정 파일의 값은 개발용입니다.
+
+| API | 누가 |
+|---|---|
+| `POST /api/auth/signup`, `POST /api/auth/login` | 누구나 |
+| `GET /api/coupons`, `GET /api/coupons/{id}` | 누구나 |
+| `POST /api/coupons` (쿠폰 만들기) | 관리자 |
+| `POST /api/coupons/{id}/issue` (받기), `GET /api/me`, `GET /api/me/coupons` | 로그인한 회원 |
+
 ## 테스트
 ```
 cd backend
@@ -43,7 +58,7 @@ gradlew.bat test
 - [x] 1. 뼈대: 백엔드·프론트·DB·Redis 연결
 - [x] 2. 쿠폰 발급 기본 기능 + 동시 요청 시 초과 발급 버그 재현
 - [x] 3. 동시성 해결 단계별 적용과 성능 비교
-- [ ] 4. 로그인, 화면 다듬기
+- [x] 4. 로그인, 화면 다듬기
 - [ ] 5. 대기열, 좌석 티켓팅 확장
 - [ ] 6. k6 부하 테스트 수치, 배포
 
@@ -64,7 +79,7 @@ API: `POST /api/coupons` (만들기), `GET /api/coupons` (목록), `GET /api/cou
 ## 3단계 결과: 세 가지 방법으로 고치고 비교
 
 발급할 때 방식을 고를 수 있습니다: `POST /api/coupons/{id}/issue?strategy=...` (기본값 `redis-atomic`).
-화면에서도 "발급 방식" 목록에서 고를 수 있어요.
+화면에서는 아래쪽 "개발자 옵션"을 열면 고를 수 있어요.
 
 측정 방법: 실행 중인 서버(Docker MySQL + Redis)에 쿠폰 100장을 만들고, 서로 다른 1000명이 HTTP로 동시에 요청합니다.
 전략마다 3번씩 재서 중앙값을 적었습니다. 내 PC 한 대에서 잰 값이라 절대값보다 **순서와 차이**를 보세요.

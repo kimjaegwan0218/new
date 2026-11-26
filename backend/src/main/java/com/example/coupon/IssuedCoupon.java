@@ -31,4 +31,6 @@ public class IssuedCoupon {
     }
 
     public Long getId() { return id; }
+    public Long getCouponId() { return couponId; }
+    public LocalDateTime getIssuedAt() { return issuedAt; }
 }

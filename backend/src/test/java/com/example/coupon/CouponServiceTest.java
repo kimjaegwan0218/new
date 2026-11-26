@@ -73,7 +73,7 @@ class CouponServiceTest {
     }
 
     private void issue(Coupon coupon, long userId, String strategy) {
-        controller.issue(coupon.getId(), new CouponController.IssueRequest(userId), strategy);
+        controller.issue(coupon.getId(), strategy, userId); // 로그인 회원 id 자리에 userId를 넣는다
     }
 
     // 서로 다른 사용자 1000명이 32개 스레드로 동시에 요청한다. 걸린 시간(ms)을 돌려준다.

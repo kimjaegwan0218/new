@@ -1,99 +1,226 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './App.css'
 
-// fetch 결과를 { ok, data } 로 바꾼다. 에러 응답이면 서버가 보낸 이유(message)를 꺼낸다.
-async function api(path, body) {
-  const res = await fetch(path, body && {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const text = await res.text()
-  const data = text ? JSON.parse(text) : null
-  return { ok: res.ok, data, message: data?.message || `오류 (${res.status})` }
+const STRATEGIES = {
+  'redis-atomic': 'Redis 원자 연산',
+  'redis-lock': 'Redis 분산락',
+  'db-lock': 'DB 비관적 락',
+  none: '락 없음 (버그 재현)',
 }
 
-function App() {
-  const [health, setHealth] = useState(null)
-  const [error, setError] = useState(null)
-  const [coupons, setCoupons] = useState([])
-  const [name, setName] = useState('선착순 쿠폰')
-  const [quantity, setQuantity] = useState(100)
-  const [userId, setUserId] = useState(1)
-  const [result, setResult] = useState('')
-  const [strategy, setStrategy] = useState('redis-atomic')
-
-  const loadCoupons = () => api('/api/coupons').then((r) => r.ok && setCoupons(r.data))
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then(setHealth)
-      .catch(() => setError('백엔드에 연결할 수 없어요. Spring Boot가 켜져 있는지 확인하세요.'))
-    loadCoupons()
-  }, [])
-
-  const create = async (e) => {
-    e.preventDefault()
-    const r = await api('/api/coupons', { name, totalQuantity: Number(quantity) })
-    setResult(r.ok ? `"${r.data.name}" 쿠폰을 만들었어요` : r.message)
-    loadCoupons()
+// 모든 API 호출: 토큰이 있으면 Authorization 헤더를 붙이고, 에러면 서버가 보낸 이유를 꺼낸다.
+async function api(path, { body, token } = {}) {
+  const headers = {}
+  if (body) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
+  const res = await fetch(path, { method: body !== undefined ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) })
+  const text = await res.text()
+  let data = null
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    // JSON이 아닌 응답(예: 프록시 오류)은 무시
   }
+  return { ok: res.ok, status: res.status, data, message: data?.message || `오류 (${res.status})` }
+}
 
-  const issue = async (coupon) => {
-    const r = await api(`/api/coupons/${coupon.id}/issue?strategy=${strategy}`, { userId: Number(userId) })
-    setResult(r.ok ? `사용자 ${userId}번이 "${coupon.name}" 쿠폰을 받았어요` : r.message)
-    loadCoupons()
+function LoginForm({ onLogin }) {
+  const [mode, setMode] = useState('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const r = await api(`/api/auth/${mode}`, { body: { email, password } })
+    if (r.ok) onLogin(r.data)
+    else setError(r.status === 400 ? '이메일 형식과 8자 이상 비밀번호를 확인하세요' : r.message)
   }
 
   return (
+    <form className="card auth" onSubmit={submit}>
+      <h2>{mode === 'login' ? '로그인' : '회원가입'}</h2>
+      <label>
+        이메일
+        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      </label>
+      <label>
+        비밀번호 (8자 이상)
+        <input
+          type="password"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          minLength={8}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+      </label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="submit" className="primary">{mode === 'login' ? '로그인' : '가입하기'}</button>
+      <button
+        type="button"
+        className="link"
+        onClick={() => {
+          setMode(mode === 'login' ? 'signup' : 'login')
+          setError('')
+        }}
+      >
+        {mode === 'login' ? '처음이신가요? 회원가입' : '이미 계정이 있어요. 로그인'}
+      </button>
+    </form>
+  )
+}
+
+function CreateCouponForm({ token, onCreated }) {
+  const [name, setName] = useState('')
+  const [quantity, setQuantity] = useState(100)
+  const [message, setMessage] = useState('')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const r = await api('/api/coupons', { body: { name, totalQuantity: Number(quantity) }, token })
+    setMessage(r.ok ? `"${r.data.name}" 쿠폰을 만들었어요` : r.message)
+    if (r.ok) {
+      setName('')
+      onCreated()
+    }
+  }
+
+  return (
+    <form className="card create" onSubmit={submit}>
+      <h2>쿠폰 만들기 <span className="badge">관리자</span></h2>
+      <div className="row">
+        <input placeholder="쿠폰 이름" aria-label="쿠폰 이름" value={name} onChange={(e) => setName(e.target.value)} required />
+        <input type="number" min="1" aria-label="수량" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
+        <button type="submit" className="primary">만들기</button>
+      </div>
+      {message && <p role="status">{message}</p>}
+    </form>
+  )
+}
+
+function App() {
+  const [auth, setAuth] = useState(() => JSON.parse(localStorage.getItem('auth') || 'null'))
+  const [health, setHealth] = useState(null)
+  const [coupons, setCoupons] = useState([])
+  const [mine, setMine] = useState([])
+  const [strategy, setStrategy] = useState('redis-atomic')
+  const [result, setResult] = useState('')
+
+  const login = (data) => {
+    localStorage.setItem('auth', JSON.stringify(data))
+    setAuth(data)
+  }
+  const logout = useCallback(() => {
+    localStorage.removeItem('auth')
+    setAuth(null)
+    setMine([])
+    setResult('')
+  }, [])
+
+  const load = useCallback(async () => {
+    const list = await api('/api/coupons')
+    if (list.ok) setCoupons(list.data)
+    if (!auth) return
+    const my = await api('/api/me/coupons', { token: auth.token })
+    if (my.status === 401) logout() // 토큰 만료(1시간)
+    else if (my.ok) setMine(my.data)
+  }, [auth, logout])
+
+  useEffect(() => {
+    api('/api/health').then((r) => setHealth(r.ok ? r.data : null))
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const issue = async (coupon) => {
+    const r = await api(`/api/coupons/${coupon.id}/issue?strategy=${strategy}`, { body: null, token: auth.token })
+    if (r.status === 401) return logout()
+    setResult(r.ok ? `"${coupon.name}" 쿠폰을 받았어요!` : r.message)
+    load()
+  }
+
+  const received = new Set(mine.map((m) => m.couponId))
+  const allUp = health && Object.values(health).every((s) => s === 'UP')
+
+  return (
     <main>
-      <h1>선착순 쿠폰 서비스</h1>
-      {error && <p>{error}</p>}
-      {!health && !error && <p>연결 확인 중...</p>}
-      {health && (
-        <ul>
-          {Object.entries(health).map(([name, status]) => (
-            <li key={name}>
-              {name}: {status === 'UP' ? '✅ 연결됨' : '❌ 연결 안 됨'}
-            </li>
-          ))}
-        </ul>
+      <header>
+        <h1>선착순 쿠폰</h1>
+        {auth && (
+          <div className="who">
+            <span>{auth.email}{auth.role === 'ADMIN' && <span className="badge">관리자</span>}</span>
+            <button className="link" onClick={logout}>로그아웃</button>
+          </div>
+        )}
+      </header>
+
+      {!auth ? (
+        <LoginForm onLogin={login} />
+      ) : (
+        <>
+          {auth.role === 'ADMIN' && <CreateCouponForm token={auth.token} onCreated={load} />}
+
+          <section>
+            <h2>지금 받을 수 있는 쿠폰</h2>
+            {result && <p className="result" role="status">{result}</p>}
+            {coupons.length === 0 && <p className="muted">아직 쿠폰이 없어요.</p>}
+            <div className="grid">
+              {coupons.map((c) => {
+                const soldOut = c.remaining <= 0
+                const mineAlready = received.has(c.id)
+                return (
+                  <article key={c.id} className="card coupon">
+                    <h3>{c.name}</h3>
+                    <p className="muted">
+                      남은 수량 <strong>{c.remaining}</strong> / {c.totalQuantity}
+                    </p>
+                    <progress value={c.totalQuantity - c.remaining} max={c.totalQuantity} aria-label="발급된 비율" />
+                    <button className="primary" disabled={soldOut || mineAlready} onClick={() => issue(c)}>
+                      {mineAlready ? '받은 쿠폰' : soldOut ? '소진' : '쿠폰 받기'}
+                    </button>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          <section>
+            <h2>내 쿠폰함</h2>
+            {mine.length === 0 ? (
+              <p className="muted">받은 쿠폰이 없어요.</p>
+            ) : (
+              <ul className="mine">
+                {mine.map((m) => (
+                  <li key={m.couponId}>
+                    {m.name} <span className="muted">{new Date(m.issuedAt).toLocaleString()}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <details className="dev">
+            <summary>개발자 옵션</summary>
+            <label>
+              발급 방식{' '}
+              <select value={strategy} onChange={(e) => setStrategy(e.target.value)}>
+                {Object.entries(STRATEGIES).map(([value, label]) => (
+                  <option key={value} value={value}>{value} ({label})</option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">한 쿠폰에는 한 가지 방식만 쓰세요. 섞으면 Redis와 DB의 재고가 어긋납니다.</p>
+          </details>
+        </>
       )}
 
-      <h2>쿠폰 만들기</h2>
-      <form onSubmit={create}>
-        <label>
-          이름 <input value={name} onChange={(e) => setName(e.target.value)} required />
-        </label>{' '}
-        <label>
-          수량 <input type="number" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
-        </label>{' '}
-        <button type="submit">만들기</button>
-      </form>
-
-      <h2>쿠폰 받기</h2>
-      <label>
-        내 사용자 번호 <input type="number" min="1" value={userId} onChange={(e) => setUserId(e.target.value)} />
-      </label>{' '}
-      <label>
-        발급 방식{' '}
-        <select value={strategy} onChange={(e) => setStrategy(e.target.value)}>
-          <option value="redis-atomic">redis-atomic (Redis 원자 연산)</option>
-          <option value="redis-lock">redis-lock (Redis 분산락)</option>
-          <option value="db-lock">db-lock (DB 비관적 락)</option>
-          <option value="none">none (락 없음, 버그 재현)</option>
-        </select>
-      </label>
-      {result && <p role="status">{result}</p>}
-      <ul>
-        {coupons.map((c) => (
-          <li key={c.id}>
-            {c.name} — 남은 수량 {c.remaining} / {c.totalQuantity} (실제 발급 {c.issuedRows}건){' '}
-            <button onClick={() => issue(c)}>쿠폰 받기</button>
-          </li>
-        ))}
-      </ul>
+      <footer title={health ? Object.entries(health).map(([k, v]) => `${k}: ${v}`).join(', ') : ''}>
+        {health === null ? '⚠ 서버에 연결할 수 없어요' : allUp ? '● 서버 정상' : '⚠ 일부 서버 연결 안 됨'}
+        {health && !allUp && ` (${Object.entries(health).filter(([, v]) => v !== 'UP').map(([k]) => k).join(', ')})`}
+      </footer>
     </main>
   )
 }

@@ -3,11 +3,11 @@ package com.example.coupon;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,8 +33,6 @@ public class CouponController {
 
     record CreateRequest(@NotBlank String name, @Min(1) int totalQuantity) {}
 
-    record IssueRequest(@NotNull Long userId) {}
-
     @PostMapping
     public Map<String, Object> create(@Valid @RequestBody CreateRequest req) {
         Coupon coupon = service.create(req.name(), req.totalQuantity());
@@ -53,13 +51,13 @@ public class CouponController {
     }
 
     @PostMapping("/{id}/issue")
-    public void issue(@PathVariable Long id, @Valid @RequestBody IssueRequest req,
-            @RequestParam(defaultValue = "redis-atomic") String strategy) {
+    public void issue(@PathVariable Long id, @RequestParam(defaultValue = "redis-atomic") String strategy,
+            @AuthenticationPrincipal Long memberId) { // 받는 사람 = 로그인한 회원. 요청 본문의 값은 믿지 않는다.
         switch (strategy) {
-            case "none" -> service.issue(id, req.userId());
-            case "db-lock" -> service.issueWithDbLock(id, req.userId());
-            case "redis-lock" -> redisIssuer.issueWithLock(id, req.userId());
-            case "redis-atomic" -> redisIssuer.issueAtomic(id, req.userId());
+            case "none" -> service.issue(id, memberId);
+            case "db-lock" -> service.issueWithDbLock(id, memberId);
+            case "redis-lock" -> redisIssuer.issueWithLock(id, memberId);
+            case "redis-atomic" -> redisIssuer.issueAtomic(id, memberId);
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "strategy는 none, db-lock, redis-lock, redis-atomic 중 하나예요");
         }
