@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:test
+    username: sa
+    password:
+  data:
+    redis:
+      host: localhost
+      port: 6379
