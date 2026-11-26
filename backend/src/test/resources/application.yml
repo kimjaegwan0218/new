@@ -7,3 +7,5 @@ spring:
     redis:
       host: localhost
       port: 6379
+coupon:
+  redis-prefix: "test:coupon:"   # 개발 서버의 Redis 키와 섞이지 않게

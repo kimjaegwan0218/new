@@ -21,6 +21,7 @@ function App() {
   const [quantity, setQuantity] = useState(100)
   const [userId, setUserId] = useState(1)
   const [result, setResult] = useState('')
+  const [strategy, setStrategy] = useState('redis-atomic')
 
   const loadCoupons = () => api('/api/coupons').then((r) => r.ok && setCoupons(r.data))
 
@@ -40,7 +41,7 @@ function App() {
   }
 
   const issue = async (coupon) => {
-    const r = await api(`/api/coupons/${coupon.id}/issue`, { userId: Number(userId) })
+    const r = await api(`/api/coupons/${coupon.id}/issue?strategy=${strategy}`, { userId: Number(userId) })
     setResult(r.ok ? `사용자 ${userId}번이 "${coupon.name}" 쿠폰을 받았어요` : r.message)
     loadCoupons()
   }
@@ -74,6 +75,15 @@ function App() {
       <h2>쿠폰 받기</h2>
       <label>
         내 사용자 번호 <input type="number" min="1" value={userId} onChange={(e) => setUserId(e.target.value)} />
+      </label>{' '}
+      <label>
+        발급 방식{' '}
+        <select value={strategy} onChange={(e) => setStrategy(e.target.value)}>
+          <option value="redis-atomic">redis-atomic (Redis 원자 연산)</option>
+          <option value="redis-lock">redis-lock (Redis 분산락)</option>
+          <option value="db-lock">db-lock (DB 비관적 락)</option>
+          <option value="none">none (락 없음, 버그 재현)</option>
+        </select>
       </label>
       {result && <p role="status">{result}</p>}
       <ul>

@@ -6,21 +6,29 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/coupons")
 public class CouponController {
 
     private final CouponService service;
+    private final RedisCouponIssuer redisIssuer;
 
-    public CouponController(CouponService service) {
+    public CouponController(CouponService service, RedisCouponIssuer redisIssuer) {
         this.service = service;
+        this.redisIssuer = redisIssuer;
     }
 
     record CreateRequest(@NotBlank String name, @Min(1) int totalQuantity) {}
@@ -29,7 +37,9 @@ public class CouponController {
 
     @PostMapping
     public Map<String, Object> create(@Valid @RequestBody CreateRequest req) {
-        return view(service.create(req.name(), req.totalQuantity()));
+        Coupon coupon = service.create(req.name(), req.totalQuantity());
+        redisIssuer.initStock(coupon);
+        return view(coupon);
     }
 
     @GetMapping
@@ -43,8 +53,23 @@ public class CouponController {
     }
 
     @PostMapping("/{id}/issue")
-    public void issue(@PathVariable Long id, @Valid @RequestBody IssueRequest req) {
-        service.issue(id, req.userId());
+    public void issue(@PathVariable Long id, @Valid @RequestBody IssueRequest req,
+            @RequestParam(defaultValue = "redis-atomic") String strategy) {
+        switch (strategy) {
+            case "none" -> service.issue(id, req.userId());
+            case "db-lock" -> service.issueWithDbLock(id, req.userId());
+            case "redis-lock" -> redisIssuer.issueWithLock(id, req.userId());
+            case "redis-atomic" -> redisIssuer.issueAtomic(id, req.userId());
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "strategy는 none, db-lock, redis-lock, redis-atomic 중 하나예요");
+        }
+    }
+
+    // 유니크 제약 위반 = 같은 사람이 두 번 받으려 한 것
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> duplicate() {
+        return Map.of("status", 409, "error", "Conflict", "message", "이미 받은 쿠폰이에요");
     }
 
     // issuedQuantity(숫자 컬럼)와 issuedRows(실제 발급 행 수)가 다르면 동시성 버그가 난 것이다.
