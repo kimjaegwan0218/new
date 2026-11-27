@@ -86,7 +86,7 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
   useEffect(() => {
     api(`/api/shows/${show.id}/queue`, { body: null, token }).then((r) => {
       if (r.status === 401) onUnauthorized()
-      else setQueue(r.ok ? r.data : null)
+      else setQueue(r.ok ? r.data : { status: 'ERROR', message: r.message }) // 예: 이미 시작한 공연
     })
   }, [show.id, token, onUnauthorized])
 
@@ -165,6 +165,7 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
       <Route step={step} />
 
       {!queue && <p>대기열에 들어가는 중...</p>}
+      {queue?.status === 'ERROR' && <p role="status">{queue.message}</p>}
       {queue?.status === 'WAITING' && (
         <>
           <div className="figure" role="status">

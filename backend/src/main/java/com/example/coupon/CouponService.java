@@ -1,6 +1,8 @@
 package com.example.coupon;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,11 +40,15 @@ public class CouponService {
         issueChecked(coupon, userId);
     }
 
-    // 전략 redis-atomic: 수량·중복 확인은 Redis가 이미 끝냈다. DB에는 기록만 남긴다.
+    // 전략 redis-atomic: 수량·중복 확인은 Redis가 이미 끝냈다. DB는 기록하면서 수량만 한 번 더 확인한다.
+    // false = DB 기준으로 이미 다 나갔다 (Redis 재고가 실제보다 많았던 것)
     @Transactional
-    public void record(Long couponId, Long userId) {
+    public boolean record(Long couponId, Long userId) {
+        if (coupons.increaseIssued(couponId) == 0) {
+            return false;
+        }
         issued.save(new IssuedCoupon(couponId, userId));
-        coupons.increaseIssued(couponId);
+        return true;
     }
 
     private void issueChecked(Coupon coupon, Long userId) {
@@ -70,5 +76,10 @@ public class CouponService {
 
     public long issuedRows(Long couponId) {
         return issued.countByCouponId(couponId);
+    }
+
+    // 목록용: 쿠폰마다 따로 세지 않고 한 번에 센다. 발급이 없는 쿠폰은 맵에 없다.
+    public Map<Long, Long> issuedRowsByCoupon() {
+        return issued.countByCoupon().stream().collect(Collectors.toMap(r -> (Long) r[0], r -> (Long) r[1]));
     }
 }

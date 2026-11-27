@@ -1,6 +1,7 @@
 package com.example.coupon;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,7 +65,7 @@ public class QueueService {
     // shortcut: 서버가 여러 대면 대마다 tick이 돌아 초당 입장 인원이 대수만큼 늘어난다. 여러 대로 늘릴 때 Redisson 락으로 한 대만 돌게 한다.
     @Scheduled(fixedDelayString = "${app.queue.interval-ms:1000}", initialDelayString = "${app.queue.interval-ms:1000}")
     public void tick() {
-        for (Show show : shows.findAll()) {
+        for (Show show : shows.findByStartsAtAfter(LocalDateTime.now())) {
             Set<TypedTuple<String>> next = redis.opsForZSet().popMin(waitKey(show.getId()), batchSize);
             if (next != null) {
                 next.forEach(t -> allow(show.getId(), Long.valueOf(t.getValue())));

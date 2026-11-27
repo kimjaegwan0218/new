@@ -26,6 +26,9 @@ class CouponServiceTest {
     @Autowired
     CouponController controller; // 전략 선택(switch)을 HTTP와 똑같이 타기 위해
 
+    @Autowired
+    org.springframework.data.redis.core.StringRedisTemplate redis;
+
     @ParameterizedTest
     @ValueSource(strings = {"none", "db-lock", "redis-lock", "redis-atomic"})
     void 한명씩_요청하면_정확히_수량만큼_발급된다(String strategy) {
@@ -64,6 +67,29 @@ class CouponServiceTest {
         }
         java.util.Arrays.sort(times);
         System.out.printf("[%s] 3회 %s ms, 중앙값 %dms%n", strategy, java.util.Arrays.toString(times), times[1]);
+    }
+
+    // Redis가 예전 스냅샷으로 돌아가 재고가 실제보다 많아져도 DB가 수량을 지킨다.
+    @Test
+    void Redis_재고가_실제보다_많아도_수량을_넘지_않는다() {
+        Coupon coupon = newCoupon(2);
+        issue(coupon, 1L, "redis-atomic");
+        issue(coupon, 2L, "redis-atomic");
+        redis.opsForValue().set("test:coupon:" + coupon.getId() + ":stock", "5");
+        assertThatThrownBy(() -> issue(coupon, 3L, "redis-atomic")).hasMessageContaining("소진");
+        assertThat(service.issuedRows(coupon.getId())).isEqualTo(2);
+        assertThat(redis.opsForValue().get("test:coupon:" + coupon.getId() + ":stock")).isEqualTo("0"); // 다음 요청은 Redis에서 끝난다
+    }
+
+    // 쿠폰을 만들 때 Redis가 꺼져 있었거나 재고 키가 사라져도 DB 기준으로 다시 채워 발급한다.
+    @Test
+    void Redis_재고_키가_없으면_DB_기준으로_채운다() {
+        Coupon coupon = service.create("재고 키 없음", 2); // initStock을 부르지 않는다
+        redis.delete(java.util.List.of("test:coupon:" + coupon.getId() + ":stock", "test:coupon:" + coupon.getId() + ":users"));
+        issue(coupon, 1L, "redis-atomic");
+        issue(coupon, 2L, "redis-atomic");
+        assertThatThrownBy(() -> issue(coupon, 3L, "redis-atomic")).hasMessageContaining("소진");
+        assertThat(service.issuedRows(coupon.getId())).isEqualTo(2);
     }
 
     private Coupon newCoupon(int quantity) {

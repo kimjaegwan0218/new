@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -67,10 +68,13 @@ public class AuthController {
 
     @GetMapping("/api/me/coupons")
     public List<Map<String, Object>> myCoupons(@AuthenticationPrincipal Long memberId) {
-        return issued.findByUserIdOrderByIdDesc(memberId).stream()
+        List<IssuedCoupon> mine = issued.findByUserIdOrderByIdDesc(memberId);
+        Map<Long, String> names = coupons.findAllById(mine.stream().map(IssuedCoupon::getCouponId).toList()).stream()
+                .collect(Collectors.toMap(Coupon::getId, Coupon::getName));
+        return mine.stream()
                 .map(i -> Map.<String, Object>of(
                         "couponId", i.getCouponId(),
-                        "name", coupons.findById(i.getCouponId()).map(Coupon::getName).orElse("(삭제된 쿠폰)"),
+                        "name", names.getOrDefault(i.getCouponId(), "(삭제된 쿠폰)"),
                         "issuedAt", i.getIssuedAt().toString()))
                 .toList();
     }

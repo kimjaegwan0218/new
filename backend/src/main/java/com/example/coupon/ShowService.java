@@ -2,7 +2,10 @@ package com.example.coupon;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +50,12 @@ public class ShowService {
     @Transactional(readOnly = true)
     public List<Show> list() {
         return shows.findAll();
+    }
+
+    // 공연 id → 제목, 쿼리 한 번으로
+    @Transactional(readOnly = true)
+    public Map<Long, String> titles(Collection<Long> showIds) {
+        return shows.findAllById(showIds).stream().collect(Collectors.toMap(Show::getId, Show::getTitle));
     }
 
     @Transactional(readOnly = true)

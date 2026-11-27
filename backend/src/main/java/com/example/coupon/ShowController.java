@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class ShowController {
@@ -62,7 +64,10 @@ public class ShowController {
 
     @PostMapping("/api/shows/{id}/queue")
     public Map<String, Object> enterQueue(@PathVariable Long id, @AuthenticationPrincipal Long memberId) {
-        service.get(id);
+        // 대기열 tick은 시작 전 공연만 돈다. 시작한 공연에 줄을 세우면 영원히 입장하지 못한다.
+        if (!service.get(id).getStartsAt().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 시작한 공연이에요");
+        }
         return queue.enter(id, memberId);
     }
 
@@ -83,10 +88,12 @@ public class ShowController {
 
     @GetMapping("/api/me/reservations")
     public List<Map<String, Object>> myReservations(@AuthenticationPrincipal Long memberId) {
-        return service.mine(memberId).stream().map(s -> {
+        List<Seat> mine = service.mine(memberId);
+        Map<Long, String> titles = service.titles(mine.stream().map(Seat::getShowId).distinct().toList());
+        return mine.stream().map(s -> {
             Map<String, Object> m = new HashMap<>();
             m.put("showId", s.getShowId());
-            m.put("title", service.get(s.getShowId()).getTitle());
+            m.put("title", titles.get(s.getShowId()));
             m.put("seatId", s.getId());
             m.put("seatNo", s.getSeatNo());
             m.put("status", s.getStatus().name());

@@ -1,10 +1,13 @@
 package com.example.coupon;
 
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -27,7 +30,11 @@ public class TossClient {
 
     public TossClient(@Value("${app.toss.secret-key}") String secretKey) {
         String auth = Base64.getEncoder().encodeToString((secretKey + ":").getBytes(StandardCharsets.UTF_8));
+        // 기본값은 시간 제한이 없어, 토스가 응답 없이 멈추면 요청 스레드가 끝없이 기다린다.
+        var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
+        factory.setReadTimeout(Duration.ofSeconds(30));
         this.http = RestClient.builder()
+                .requestFactory(factory)
                 .baseUrl("https://api.tosspayments.com")
                 .defaultHeader("Authorization", "Basic " + auth)
                 .build();

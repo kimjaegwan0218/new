@@ -37,17 +37,18 @@ public class CouponController {
     public Map<String, Object> create(@Valid @RequestBody CreateRequest req) {
         Coupon coupon = service.create(req.name(), req.totalQuantity());
         redisIssuer.initStock(coupon);
-        return view(coupon);
+        return view(coupon, 0);
     }
 
     @GetMapping
     public List<Map<String, Object>> list() {
-        return service.list().stream().map(this::view).toList();
+        Map<Long, Long> rows = service.issuedRowsByCoupon();
+        return service.list().stream().map(c -> view(c, rows.getOrDefault(c.getId(), 0L))).toList();
     }
 
     @GetMapping("/{id}")
     public Map<String, Object> get(@PathVariable Long id) {
-        return view(service.get(id));
+        return view(service.get(id), service.issuedRows(id));
     }
 
     @PostMapping("/{id}/issue")
@@ -71,13 +72,13 @@ public class CouponController {
     }
 
     // issuedQuantity(숫자 컬럼)와 issuedRows(실제 발급 행 수)가 다르면 동시성 버그가 난 것이다.
-    private Map<String, Object> view(Coupon c) {
+    private Map<String, Object> view(Coupon c, long issuedRows) {
         return Map.of(
                 "id", c.getId(),
                 "name", c.getName(),
                 "totalQuantity", c.getTotalQuantity(),
                 "issuedQuantity", c.getIssuedQuantity(),
                 "remaining", Math.max(0, c.getTotalQuantity() - c.getIssuedQuantity()),
-                "issuedRows", service.issuedRows(c.getId()));
+                "issuedRows", issuedRows);
     }
 }

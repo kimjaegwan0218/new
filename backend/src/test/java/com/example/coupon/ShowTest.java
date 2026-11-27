@@ -33,6 +33,9 @@ class ShowTest {
     @Autowired
     JdbcTemplate jdbc;
 
+    @Autowired
+    ShowController controller;
+
     @BeforeEach
     void clearTestQueues() {
         // H2는 실행할 때마다 공연 id가 1부터 다시 시작하므로, 지난 실행의 대기열 키를 지운다.
@@ -145,6 +148,13 @@ class ShowTest {
             assertThat(queue.status(show, m).get("status")).isEqualTo("ALLOWED");
         }
         assertThat(queue.status(show, 51L)).containsEntry("status", "WAITING").containsEntry("rank", 1L);
+    }
+
+    @Test
+    void 이미_시작한_공연에는_줄을_설_수_없다() {
+        Long show = service.create("지난 공연", LocalDateTime.now().minusMinutes(1), 10000, 1, 1).getId();
+        assertThatThrownBy(() -> controller.enterQueue(show, 1L)).hasMessageContaining("이미 시작한");
+        assertThat(queue.status(show, 1L)).containsEntry("status", "NONE");
     }
 
     private Long newShow() {
