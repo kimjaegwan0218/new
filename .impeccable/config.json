@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "frontend/src/App.css"
+        ],
+        "createdAt": "2026-11-26T21:32:23.021Z",
+        "reason": "Claude triage: .tabs button has border-radius 0; the 4px bottom border is the active-tab underline, not an accent on a rounded card"
+      }
+    ]
+  }
+}

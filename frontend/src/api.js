@@ -18,3 +18,6 @@ export async function api(path, { body, token, method } = {}) {
   }
   return { ok: res.ok, status: res.status, data, message: data?.message || `오류 (${res.status})` }
 }
+
+// 역 번호처럼 쓰는 고유 코드: 쿠폰 C-01, 공연 S-03
+export const code = (prefix, id) => `${prefix}-${String(id).padStart(2, '0')}`

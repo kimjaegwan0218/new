@@ -1,132 +1,686 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T00:00:00Z",
+  "generatedAt": "2026-11-27T06:57:27.841Z",
   "title": "Design System: 선착순 쿠폰 · 예매",
   "extensions": {
     "colorMeta": {
-      "signal-indigo": { "role": "primary", "displayName": "시그널 인디고", "canonical": "#3b5bdb", "tonalRamp": ["oklch(22% 0.08 268)", "oklch(32% 0.13 268)", "oklch(42% 0.17 268)", "oklch(50% 0.19 268)", "oklch(62% 0.15 268)", "oklch(74% 0.10 268)", "oklch(85% 0.06 268)", "oklch(95% 0.02 268)"] },
-      "hold-amber": { "role": "secondary", "displayName": "홀드 앰버", "canonical": "#f59f00", "tonalRamp": ["oklch(25% 0.06 70)", "oklch(38% 0.10 70)", "oklch(52% 0.13 70)", "oklch(65% 0.15 70)", "oklch(76% 0.16 70)", "oklch(84% 0.12 75)", "oklch(90% 0.07 80)", "oklch(96% 0.03 85)"] },
-      "alert-red": { "role": "tertiary", "displayName": "알림 레드", "canonical": "#c92a2a", "tonalRamp": ["oklch(22% 0.07 25)", "oklch(33% 0.12 25)", "oklch(44% 0.16 25)", "oklch(53% 0.18 25)", "oklch(64% 0.15 25)", "oklch(75% 0.10 25)", "oklch(86% 0.05 25)", "oklch(95% 0.02 25)"] },
-      "mist-bg": { "role": "neutral", "displayName": "미스트 바탕", "canonical": "#f6f7f9" },
-      "panel-white": { "role": "neutral", "displayName": "패널 화이트", "canonical": "#ffffff" },
-      "ink": { "role": "neutral", "displayName": "잉크", "canonical": "#1d2330", "tonalRamp": ["oklch(15% 0.02 260)", "oklch(25% 0.02 260)", "oklch(35% 0.02 260)", "oklch(50% 0.02 260)", "oklch(62% 0.02 260)", "oklch(75% 0.01 260)", "oklch(88% 0.01 260)", "oklch(96% 0.005 260)"] },
-      "slate-muted": { "role": "neutral", "displayName": "슬레이트 뮤트", "canonical": "#667085" },
-      "hairline": { "role": "neutral", "displayName": "헤어라인", "canonical": "#e3e6eb" },
-      "night-bg": { "role": "neutral", "displayName": "밤 바탕 (다크)", "canonical": "#16181d" },
-      "night-panel": { "role": "neutral", "displayName": "밤 패널 (다크)", "canonical": "#1f232a" },
-      "night-ink": { "role": "neutral", "displayName": "밤 잉크 (다크)", "canonical": "#e8eaee" },
-      "night-muted": { "role": "neutral", "displayName": "밤 뮤트 (다크)", "canonical": "#9aa3b2" },
-      "night-hairline": { "role": "neutral", "displayName": "밤 헤어라인 (다크)", "canonical": "#313743" },
-      "night-indigo": { "role": "primary", "displayName": "밤 인디고 (다크)", "canonical": "#748ffc" },
-      "night-indigo-text": { "role": "primary", "displayName": "밤 인디고 위 글자 (다크)", "canonical": "#10131a" },
-      "night-alert": { "role": "tertiary", "displayName": "밤 알림 (다크)", "canonical": "#ff8787" },
-      "signal-indigo-text": { "role": "primary", "displayName": "인디고 위 글자", "canonical": "#ffffff" }
+      "band-navy": {
+        "role": "secondary",
+        "displayName": "안내판 남색",
+        "canonical": "#0b2a4a",
+        "tonalRamp": [
+          "oklch(15% 0.036 250)",
+          "oklch(25% 0.080 250)",
+          "oklch(35% 0.080 250)",
+          "oklch(48% 0.080 250)",
+          "oklch(60% 0.080 250)",
+          "oklch(72% 0.080 250)",
+          "oklch(84% 0.080 250)",
+          "oklch(95% 0.036 250)"
+        ]
+      },
+      "band-text": {
+        "role": "neutral",
+        "displayName": "띠 위 흰 글자",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.002 250)",
+          "oklch(25% 0.005 250)",
+          "oklch(35% 0.005 250)",
+          "oklch(48% 0.005 250)",
+          "oklch(60% 0.005 250)",
+          "oklch(72% 0.005 250)",
+          "oklch(84% 0.005 250)",
+          "oklch(95% 0.002 250)"
+        ]
+      },
+      "band-muted": {
+        "role": "neutral",
+        "displayName": "띠 위 보조 글자",
+        "canonical": "#b3c2d6",
+        "tonalRamp": [
+          "oklch(15% 0.013 250)",
+          "oklch(25% 0.030 250)",
+          "oklch(35% 0.030 250)",
+          "oklch(48% 0.030 250)",
+          "oklch(60% 0.030 250)",
+          "oklch(72% 0.030 250)",
+          "oklch(84% 0.030 250)",
+          "oklch(95% 0.013 250)"
+        ]
+      },
+      "route-green": {
+        "role": "primary",
+        "displayName": "노선 초록",
+        "canonical": "#00a84d",
+        "tonalRamp": [
+          "oklch(15% 0.077 150)",
+          "oklch(25% 0.170 150)",
+          "oklch(35% 0.170 150)",
+          "oklch(48% 0.170 150)",
+          "oklch(60% 0.170 150)",
+          "oklch(72% 0.170 150)",
+          "oklch(84% 0.170 150)",
+          "oklch(95% 0.077 150)"
+        ]
+      },
+      "route-off": {
+        "role": "neutral",
+        "displayName": "꺼진 노선",
+        "canonical": "#c5ccd6",
+        "tonalRamp": [
+          "oklch(15% 0.007 255)",
+          "oklch(25% 0.015 255)",
+          "oklch(35% 0.015 255)",
+          "oklch(48% 0.015 255)",
+          "oklch(60% 0.015 255)",
+          "oklch(72% 0.015 255)",
+          "oklch(84% 0.015 255)",
+          "oklch(95% 0.007 255)"
+        ]
+      },
+      "action-green": {
+        "role": "primary",
+        "displayName": "행동 초록",
+        "canonical": "#007a3d",
+        "tonalRamp": [
+          "oklch(15% 0.068 150)",
+          "oklch(25% 0.150 150)",
+          "oklch(35% 0.150 150)",
+          "oklch(48% 0.150 150)",
+          "oklch(60% 0.150 150)",
+          "oklch(72% 0.150 150)",
+          "oklch(84% 0.150 150)",
+          "oklch(95% 0.068 150)"
+        ]
+      },
+      "action-green-text": {
+        "role": "neutral",
+        "displayName": "행동 초록 위 글자",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.002 150)",
+          "oklch(25% 0.005 150)",
+          "oklch(35% 0.005 150)",
+          "oklch(48% 0.005 150)",
+          "oklch(60% 0.005 150)",
+          "oklch(72% 0.005 150)",
+          "oklch(84% 0.005 150)",
+          "oklch(95% 0.002 150)"
+        ]
+      },
+      "hold-orange": {
+        "role": "tertiary",
+        "displayName": "홀드 주황",
+        "canonical": "#ef7c1c",
+        "tonalRamp": [
+          "oklch(15% 0.077 55)",
+          "oklch(25% 0.170 55)",
+          "oklch(35% 0.170 55)",
+          "oklch(48% 0.170 55)",
+          "oklch(60% 0.170 55)",
+          "oklch(72% 0.170 55)",
+          "oklch(84% 0.170 55)",
+          "oklch(95% 0.077 55)"
+        ]
+      },
+      "why-bg": {
+        "role": "tertiary",
+        "displayName": "왜 상자 바탕",
+        "canonical": "#fff4ea",
+        "tonalRamp": [
+          "oklch(15% 0.013 60)",
+          "oklch(25% 0.030 60)",
+          "oklch(35% 0.030 60)",
+          "oklch(48% 0.030 60)",
+          "oklch(60% 0.030 60)",
+          "oklch(72% 0.030 60)",
+          "oklch(84% 0.030 60)",
+          "oklch(95% 0.013 60)"
+        ]
+      },
+      "why-line": {
+        "role": "tertiary",
+        "displayName": "왜 상자 테두리",
+        "canonical": "#f3c9a3",
+        "tonalRamp": [
+          "oklch(15% 0.032 60)",
+          "oklch(25% 0.070 60)",
+          "oklch(35% 0.070 60)",
+          "oklch(48% 0.070 60)",
+          "oklch(60% 0.070 60)",
+          "oklch(72% 0.070 60)",
+          "oklch(84% 0.070 60)",
+          "oklch(95% 0.032 60)"
+        ]
+      },
+      "why-ink": {
+        "role": "tertiary",
+        "displayName": "왜 상자 질문 글자",
+        "canonical": "#a2490c",
+        "tonalRamp": [
+          "oklch(15% 0.063 50)",
+          "oklch(25% 0.140 50)",
+          "oklch(35% 0.140 50)",
+          "oklch(48% 0.140 50)",
+          "oklch(60% 0.140 50)",
+          "oklch(72% 0.140 50)",
+          "oklch(84% 0.140 50)",
+          "oklch(95% 0.063 50)"
+        ]
+      },
+      "alert-red": {
+        "role": "tertiary",
+        "displayName": "알림 레드",
+        "canonical": "#c92a2a",
+        "tonalRamp": [
+          "oklch(15% 0.081 25)",
+          "oklch(25% 0.180 25)",
+          "oklch(35% 0.180 25)",
+          "oklch(48% 0.180 25)",
+          "oklch(60% 0.180 25)",
+          "oklch(72% 0.180 25)",
+          "oklch(84% 0.180 25)",
+          "oklch(95% 0.081 25)"
+        ]
+      },
+      "platform-bg": {
+        "role": "neutral",
+        "displayName": "승강장 바탕",
+        "canonical": "#e9ecf1",
+        "tonalRamp": [
+          "oklch(15% 0.004 255)",
+          "oklch(25% 0.008 255)",
+          "oklch(35% 0.008 255)",
+          "oklch(48% 0.008 255)",
+          "oklch(60% 0.008 255)",
+          "oklch(72% 0.008 255)",
+          "oklch(84% 0.008 255)",
+          "oklch(95% 0.004 255)"
+        ]
+      },
+      "enamel-white": {
+        "role": "neutral",
+        "displayName": "법랑 화이트",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.002 255)",
+          "oklch(25% 0.004 255)",
+          "oklch(35% 0.004 255)",
+          "oklch(48% 0.004 255)",
+          "oklch(60% 0.004 255)",
+          "oklch(72% 0.004 255)",
+          "oklch(84% 0.004 255)",
+          "oklch(95% 0.002 255)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "잉크",
+        "canonical": "#13233a",
+        "tonalRamp": [
+          "oklch(15% 0.023 255)",
+          "oklch(25% 0.050 255)",
+          "oklch(35% 0.050 255)",
+          "oklch(48% 0.050 255)",
+          "oklch(60% 0.050 255)",
+          "oklch(72% 0.050 255)",
+          "oklch(84% 0.050 255)",
+          "oklch(95% 0.023 255)"
+        ]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "슬레이트 뮤트",
+        "canonical": "#55657a",
+        "tonalRamp": [
+          "oklch(15% 0.016 255)",
+          "oklch(25% 0.035 255)",
+          "oklch(35% 0.035 255)",
+          "oklch(48% 0.035 255)",
+          "oklch(60% 0.035 255)",
+          "oklch(72% 0.035 255)",
+          "oklch(84% 0.035 255)",
+          "oklch(95% 0.016 255)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "헤어라인",
+        "canonical": "#d3d9e1",
+        "tonalRamp": [
+          "oklch(15% 0.005 255)",
+          "oklch(25% 0.012 255)",
+          "oklch(35% 0.012 255)",
+          "oklch(48% 0.012 255)",
+          "oklch(60% 0.012 255)",
+          "oklch(72% 0.012 255)",
+          "oklch(84% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "night-band": {
+        "role": "secondary",
+        "displayName": "밤 안내판 남색",
+        "canonical": "#07101f",
+        "tonalRamp": [
+          "oklch(15% 0.018 260)",
+          "oklch(25% 0.040 260)",
+          "oklch(35% 0.040 260)",
+          "oklch(48% 0.040 260)",
+          "oklch(60% 0.040 260)",
+          "oklch(72% 0.040 260)",
+          "oklch(84% 0.040 260)",
+          "oklch(95% 0.018 260)"
+        ]
+      },
+      "night-bg": {
+        "role": "neutral",
+        "displayName": "밤 승강장 바탕",
+        "canonical": "#0d1626",
+        "tonalRamp": [
+          "oklch(15% 0.016 260)",
+          "oklch(25% 0.035 260)",
+          "oklch(35% 0.035 260)",
+          "oklch(48% 0.035 260)",
+          "oklch(60% 0.035 260)",
+          "oklch(72% 0.035 260)",
+          "oklch(84% 0.035 260)",
+          "oklch(95% 0.016 260)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "밤 법랑 패널",
+        "canonical": "#16223a",
+        "tonalRamp": [
+          "oklch(15% 0.023 260)",
+          "oklch(25% 0.050 260)",
+          "oklch(35% 0.050 260)",
+          "oklch(48% 0.050 260)",
+          "oklch(60% 0.050 260)",
+          "oklch(72% 0.050 260)",
+          "oklch(84% 0.050 260)",
+          "oklch(95% 0.023 260)"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "밤 잉크",
+        "canonical": "#e8edf5",
+        "tonalRamp": [
+          "oklch(15% 0.005 255)",
+          "oklch(25% 0.012 255)",
+          "oklch(35% 0.012 255)",
+          "oklch(48% 0.012 255)",
+          "oklch(60% 0.012 255)",
+          "oklch(72% 0.012 255)",
+          "oklch(84% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "밤 슬레이트 뮤트",
+        "canonical": "#9fb0c7",
+        "tonalRamp": [
+          "oklch(15% 0.016 255)",
+          "oklch(25% 0.035 255)",
+          "oklch(35% 0.035 255)",
+          "oklch(48% 0.035 255)",
+          "oklch(60% 0.035 255)",
+          "oklch(72% 0.035 255)",
+          "oklch(84% 0.035 255)",
+          "oklch(95% 0.016 255)"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "밤 헤어라인",
+        "canonical": "#2a3a55",
+        "tonalRamp": [
+          "oklch(15% 0.023 260)",
+          "oklch(25% 0.050 260)",
+          "oklch(35% 0.050 260)",
+          "oklch(48% 0.050 260)",
+          "oklch(60% 0.050 260)",
+          "oklch(72% 0.050 260)",
+          "oklch(84% 0.050 260)",
+          "oklch(95% 0.023 260)"
+        ]
+      },
+      "night-route": {
+        "role": "primary",
+        "displayName": "밤 노선 초록",
+        "canonical": "#2bc46a",
+        "tonalRamp": [
+          "oklch(15% 0.077 150)",
+          "oklch(25% 0.170 150)",
+          "oklch(35% 0.170 150)",
+          "oklch(48% 0.170 150)",
+          "oklch(60% 0.170 150)",
+          "oklch(72% 0.170 150)",
+          "oklch(84% 0.170 150)",
+          "oklch(95% 0.077 150)"
+        ]
+      },
+      "night-route-off": {
+        "role": "neutral",
+        "displayName": "밤 꺼진 노선",
+        "canonical": "#34445f",
+        "tonalRamp": [
+          "oklch(15% 0.020 260)",
+          "oklch(25% 0.045 260)",
+          "oklch(35% 0.045 260)",
+          "oklch(48% 0.045 260)",
+          "oklch(60% 0.045 260)",
+          "oklch(72% 0.045 260)",
+          "oklch(84% 0.045 260)",
+          "oklch(95% 0.020 260)"
+        ]
+      },
+      "night-action-text": {
+        "role": "neutral",
+        "displayName": "밤 행동 초록 위 글자",
+        "canonical": "#04140b",
+        "tonalRamp": [
+          "oklch(15% 0.013 150)",
+          "oklch(25% 0.030 150)",
+          "oklch(35% 0.030 150)",
+          "oklch(48% 0.030 150)",
+          "oklch(60% 0.030 150)",
+          "oklch(72% 0.030 150)",
+          "oklch(84% 0.030 150)",
+          "oklch(95% 0.013 150)"
+        ]
+      },
+      "night-hold": {
+        "role": "tertiary",
+        "displayName": "밤 홀드 주황",
+        "canonical": "#f59f3a",
+        "tonalRamp": [
+          "oklch(15% 0.072 60)",
+          "oklch(25% 0.160 60)",
+          "oklch(35% 0.160 60)",
+          "oklch(48% 0.160 60)",
+          "oklch(60% 0.160 60)",
+          "oklch(72% 0.160 60)",
+          "oklch(84% 0.160 60)",
+          "oklch(95% 0.072 60)"
+        ]
+      },
+      "night-why-bg": {
+        "role": "tertiary",
+        "displayName": "밤 왜 상자 바탕",
+        "canonical": "#2a1f14",
+        "tonalRamp": [
+          "oklch(15% 0.013 60)",
+          "oklch(25% 0.030 60)",
+          "oklch(35% 0.030 60)",
+          "oklch(48% 0.030 60)",
+          "oklch(60% 0.030 60)",
+          "oklch(72% 0.030 60)",
+          "oklch(84% 0.030 60)",
+          "oklch(95% 0.013 60)"
+        ]
+      },
+      "night-why-line": {
+        "role": "tertiary",
+        "displayName": "밤 왜 상자 테두리",
+        "canonical": "#5c3f22",
+        "tonalRamp": [
+          "oklch(15% 0.027 60)",
+          "oklch(25% 0.060 60)",
+          "oklch(35% 0.060 60)",
+          "oklch(48% 0.060 60)",
+          "oklch(60% 0.060 60)",
+          "oklch(72% 0.060 60)",
+          "oklch(84% 0.060 60)",
+          "oklch(95% 0.027 60)"
+        ]
+      },
+      "night-why-ink": {
+        "role": "tertiary",
+        "displayName": "밤 왜 상자 질문 글자",
+        "canonical": "#f7b77a",
+        "tonalRamp": [
+          "oklch(15% 0.050 60)",
+          "oklch(25% 0.110 60)",
+          "oklch(35% 0.110 60)",
+          "oklch(48% 0.110 60)",
+          "oklch(60% 0.110 60)",
+          "oklch(72% 0.110 60)",
+          "oklch(84% 0.110 60)",
+          "oklch(95% 0.050 60)"
+        ]
+      },
+      "night-alert": {
+        "role": "tertiary",
+        "displayName": "밤 알림 레드",
+        "canonical": "#ff8787",
+        "tonalRamp": [
+          "oklch(15% 0.068 22)",
+          "oklch(25% 0.150 22)",
+          "oklch(35% 0.150 22)",
+          "oklch(48% 0.150 22)",
+          "oklch(60% 0.150 22)",
+          "oklch(72% 0.150 22)",
+          "oklch(84% 0.150 22)",
+          "oklch(95% 0.068 22)"
+        ]
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "앱 제목 하나." },
-      "title": { "displayName": "Title", "purpose": "섹션·폼 제목(h2)." },
-      "title-sm": { "displayName": "Title small", "purpose": "카드 제목(h3)." },
-      "body": { "displayName": "Body", "purpose": "기본 문장." },
-      "body-sm": { "displayName": "Body small", "purpose": "보조 설명, 라벨, 개발자 옵션." },
-      "label": { "displayName": "Label", "purpose": "범례, 줄 이름, 무대 띠, 푸터." }
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "공연 화면의 큰 숫자(내 앞 인원, 남은 시간, 빈 좌석)."
+      },
+      "figure-sm": {
+        "displayName": "Figure-sm",
+        "purpose": "쿠폰 카드의 남은 수량."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "공연 상세 제목."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "앱 이름, 섹션 제목."
+      },
+      "title-sm": {
+        "displayName": "Title-sm",
+        "purpose": "카드 제목."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "기본 문장."
+      },
+      "body-sm": {
+        "displayName": "Body-sm",
+        "purpose": "보조 설명, 라벨, 왜 상자 본문."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "노선 역 이름, 배지, 범례, 무대 띠."
+      },
+      "label-en": {
+        "displayName": "Label-en",
+        "purpose": "역 이름 아래 영문 보조 표기."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "역 번호 배지 안의 코드."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "결제 바 금액."
+      }
     },
-    "shadows": [],
-    "motion": [],
-    "breakpoints": []
+    "shadows": [
+      {
+        "name": "ring-current-stop",
+        "value": "0 0 0 4px var(--card), 0 0 0 6px var(--route)",
+        "purpose": "노선 스테퍼의 지금 역 원을 가리키는 링."
+      },
+      {
+        "name": "ring-my-seat",
+        "value": "0 0 0 2px var(--card), 0 0 0 4px var(--route)",
+        "purpose": "내가 잡은 좌석을 가리키는 링."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-route",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "노선 선 색(0.4s)과 역 원 크기(0.35s) 전환. 동작 줄이기에서 끔."
+      },
+      {
+        "name": "control-fade",
+        "value": "0.15s ease-out",
+        "purpose": "버튼 바탕·테두리 색 전환."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "480px"
+      },
+      {
+        "name": "column",
+        "value": "720px"
+      }
+    ]
   },
   "components": [
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "화면의 핵심 행동 하나(쿠폰 받기, 예매하기, 결제하기).",
+      "description": "화면의 핵심 행동 하나에만 쓰는 꽉 찬 초록 버튼.",
       "html": "<button class=\"ds-btn-primary\">쿠폰 받기</button>",
-      "css": ".ds-btn-primary { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent, #3b5bdb); background: var(--accent, #3b5bdb); color: var(--accent-text, #fff); font-weight: 600; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+      "css": ".ds-btn-primary{font:inherit;font-weight:800;padding:9px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}.ds-btn-primary:hover{background:color-mix(in srgb,var(--accent) 86%,#000);border-color:transparent}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Default Button",
       "kind": "button",
       "refersTo": "button-default",
-      "description": "보조 행동.",
+      "description": "보조 행동용 법랑 버튼.",
       "html": "<button class=\"ds-btn\">취소</button>",
-      "css": ".ds-btn { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line, #e3e6eb); background: var(--card, #fff); color: var(--text, #1d2330); cursor: pointer; } .ds-btn:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
-    },
-    {
-      "name": "Link Button",
-      "kind": "button",
-      "refersTo": "button-link",
-      "description": "로그아웃, 모드 전환, 뒤로 가기.",
-      "html": "<button class=\"ds-btn-link\">← 공연 목록</button>",
-      "css": ".ds-btn-link { font: inherit; border: none; background: none; padding: 4px; color: var(--accent, #3b5bdb); cursor: pointer; } .ds-btn-link:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+      "css": ".ds-btn{font:inherit;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:border-color .15s ease-out}.ds-btn:hover{border-color:var(--muted)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "라벨이 위에 쌓이는 입력창.",
-      "html": "<label class=\"ds-field\">이메일<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--text, #1d2330); } .ds-input { font: inherit; padding: 8px 10px; border: 1px solid var(--line, #e3e6eb); border-radius: 8px; background: var(--bg, #f6f7f9); color: inherit; } .ds-input:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+      "description": "승강장 바탕의 입력창, 라벨은 위에.",
+      "html": "<label class=\"ds-label\">이메일<input class=\"ds-input\" placeholder=\"me@example.com\"></label>",
+      "css": ".ds-label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--text)}.ds-input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}.ds-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
-      "name": "Tabs",
+      "name": "Signboard Band",
       "kind": "nav",
-      "refersTo": "tabs",
-      "description": "쿠폰 / 공연 예매 전환.",
-      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-active\">선착순 쿠폰</button><button class=\"ds-tab\">공연 예매</button></nav>",
-      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line, #e3e6eb); } .ds-tab { font: inherit; border: none; border-bottom: 2px solid transparent; background: none; padding: 8px 12px; color: var(--muted, #667085); cursor: pointer; } .ds-tab-active { color: var(--text, #1d2330); border-bottom-color: var(--accent, #3b5bdb); font-weight: 600; } .ds-tab:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+      "refersTo": "band",
+      "description": "남색 머리띠: 브랜드 원, 앱 이름, 글자 탭.",
+      "html": "<div class=\"ds-band\"><div class=\"ds-band-top\"><span class=\"ds-mark\"></span>선착순 쿠폰 · 예매</div><nav class=\"ds-tabs\"><button class=\"ds-tab ds-on\">쿠폰</button><button class=\"ds-tab\">공연 예매</button></nav></div>",
+      "css": ".ds-band{background:var(--band);color:var(--band-text);padding:14px 16px 0}.ds-band-top{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:800;padding-bottom:14px}.ds-mark{width:22px;height:22px;border-radius:50%;border:5px solid var(--route);background:var(--band-text);box-sizing:border-box}.ds-tabs{display:flex;gap:20px}.ds-tab{font:inherit;border:none;border-bottom:4px solid transparent;background:none;padding:8px 0 10px;color:var(--band-muted);font-weight:600;cursor:pointer}.ds-tab:hover{color:var(--band-text)}.ds-tab.ds-on{color:var(--band-text);border-bottom-color:var(--route);font-weight:800}.ds-tab:focus-visible{outline:2px solid var(--band-text);outline-offset:2px}"
     },
     {
-      "name": "Admin Badge",
+      "name": "Route Stepper",
+      "kind": "custom",
+      "description": "시그니처: 4역 예매 노선, 지금 역은 꽉 찬 원과 링.",
+      "html": "<ol class=\"ds-route\"><li class=\"ds-done\"><span class=\"ds-stop\"></span>대기열<small>Queue</small></li><li class=\"ds-now\"><span class=\"ds-stop\"></span>입장<small>Entry</small></li><li><span class=\"ds-stop\"></span>좌석 선택<small>Seats</small></li><li><span class=\"ds-stop\"></span>결제<small>Payment</small></li></ol>",
+      "css": ".ds-route{list-style:none;display:flex;margin:0;padding:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px}.ds-route li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;color:var(--muted);text-align:center}.ds-route li:not(:first-child)::before{content:\"\";position:absolute;top:9px;right:50%;width:100%;height:6px;background:var(--route-off)}.ds-route li.ds-done::before,.ds-route li.ds-now::before{background:var(--route)}.ds-route small{display:block;margin-top:-4px;font-size:.65rem;font-weight:600;letter-spacing:.02em}.ds-stop{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:var(--card);border:5px solid var(--route-off);box-sizing:border-box;transition:width .35s cubic-bezier(.16,1,.3,1),height .35s cubic-bezier(.16,1,.3,1)}.ds-done .ds-stop{border-color:var(--route)}.ds-route li.ds-now{color:var(--text);font-weight:800}.ds-now .ds-stop{width:30px;height:30px;margin:-3px 0;background:var(--route);border-color:var(--route);box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--route)}"
+    },
+    {
+      "name": "Station Code Badge",
       "kind": "chip",
-      "refersTo": "badge",
-      "description": "관리자 표시.",
-      "html": "<span class=\"ds-badge\">관리자</span>",
-      "css": ".ds-badge { padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--accent, #3b5bdb); color: var(--accent-text, #fff); }"
+      "refersTo": "code-badge",
+      "description": "모든 쿠폰·공연 앞의 원형 역 번호.",
+      "html": "<span class=\"ds-code\">C-01</span>",
+      "css": ".ds-code{width:46px;height:46px;display:grid;place-items:center;border-radius:999px;border:4px solid var(--route);background:var(--card);color:var(--text);font-family:var(--num);font-size:.7rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;box-sizing:border-box}"
     },
     {
       "name": "Coupon Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "남은 수량과 진행 막대, 받기 버튼.",
-      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">겨울 할인 쿠폰</h3><p class=\"ds-muted\">남은 수량 <strong>37</strong> / 100</p><progress class=\"ds-progress\" value=\"63\" max=\"100\"></progress><button class=\"ds-btn-primary\">쿠폰 받기</button></article>",
-      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; background: var(--card, #fff); border: 1px solid var(--line, #e3e6eb); border-radius: 12px; padding: 16px; color: var(--text, #1d2330); max-width: 240px; } .ds-card-title { font-size: 1rem; margin: 0; } .ds-muted { color: var(--muted, #667085); margin: 0; font-size: 0.9rem; } .ds-progress { width: 100%; height: 8px; accent-color: var(--accent, #3b5bdb); } .ds-btn-primary { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent, #3b5bdb); background: var(--accent, #3b5bdb); color: var(--accent-text, #fff); font-weight: 600; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; }"
+      "description": "역 배지 제목, 큰 남은 수량, 노선형 진행 막대, 받기 버튼.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-title\"><span class=\"ds-code\">C-01</span><h3>오픈 기념 쿠폰</h3></div><p class=\"ds-count\"><strong>37</strong><span>/ 100장 남음</span></p><div class=\"ds-meter\" style=\"--p:.63\"><div class=\"ds-track\"><div class=\"ds-fill\"></div></div><span class=\"ds-now\"></span></div><button class=\"ds-btn-primary\">쿠폰 받기</button></div>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--text)}.ds-title{display:flex;align-items:center;gap:10px}.ds-title h3{margin:0;font-size:1rem;font-weight:700}.ds-code{width:46px;height:46px;display:grid;place-items:center;border-radius:999px;border:4px solid var(--route);background:var(--card);font-family:var(--num);font-size:.7rem;font-weight:800;box-sizing:border-box}.ds-count{display:flex;align-items:baseline;gap:6px;margin:0}.ds-count strong{font-family:var(--num);font-size:2.6rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.ds-count span{font-size:.8rem;color:var(--muted)}.ds-meter{position:relative;padding:6px 10px}.ds-meter::before,.ds-meter::after{content:\"\";position:absolute;top:50%;translate:-50% -50%;width:16px;height:16px;border-radius:50%;background:var(--card);box-sizing:border-box}.ds-meter::before{left:10px;border:4px solid var(--route);z-index:1}.ds-meter::after{left:calc(100% - 10px);border:4px solid var(--route-off)}.ds-track{height:6px;background:var(--route-off)}.ds-fill{height:100%;width:calc(var(--p)*100%);background:var(--route)}.ds-now{position:absolute;top:50%;left:calc(10px + (100% - 20px)*var(--p));translate:-50% -50%;width:10px;height:10px;border-radius:50%;background:var(--route);z-index:2}.ds-btn-primary{font:inherit;font-weight:800;padding:11px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);cursor:pointer}.ds-btn-primary:hover{background:color-mix(in srgb,var(--accent) 86%,#000)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
-      "name": "Seat Map",
+      "name": "Figure + Why",
       "kind": "custom",
-      "refersTo": "seat-available",
-      "description": "의자 모양 좌석 네 가지 상태와 무대 띠.",
-      "html": "<div class=\"ds-stage\">무대</div><div class=\"ds-seat-row\"><span class=\"ds-row-label\">A</span><button class=\"ds-seat\">1</button><button class=\"ds-seat ds-seat-mine\">2</button><button class=\"ds-seat ds-seat-held\" disabled>3</button><button class=\"ds-seat ds-seat-reserved\" disabled>4</button></div>",
-      "css": ".ds-stage { margin: 0 auto 12px; max-width: 320px; text-align: center; padding: 4px; border-radius: 6px; background: var(--line, #e3e6eb); color: var(--muted, #667085); font-size: 0.8rem; } .ds-seat-row { display: flex; gap: 4px; justify-content: center; } .ds-row-label { width: 18px; font-size: 0.8rem; color: var(--muted, #667085); align-self: center; } .ds-seat { width: 30px; height: 30px; padding: 0; font: inherit; font-size: 0.7rem; border-radius: 6px 6px 3px 3px; border: 1px solid var(--line, #e3e6eb); background: var(--card, #fff); color: var(--text, #1d2330); cursor: pointer; } .ds-seat:focus-visible { outline: 2px solid var(--accent, #3b5bdb); outline-offset: 2px; } .ds-seat-mine { background: var(--accent, #3b5bdb); border-color: var(--accent, #3b5bdb); color: var(--accent-text, #fff); } .ds-seat-held { background: #f59f00; border-color: #f59f00; cursor: not-allowed; } .ds-seat-reserved { background: var(--line, #e3e6eb); color: var(--muted, #667085); cursor: not-allowed; }"
+      "refersTo": "why-box",
+      "description": "큰 숫자와 라벨, 아래 실측 수치 하나를 담은 왜 상자.",
+      "html": "<div class=\"ds-figure\"><strong>128</strong><span><b>내 앞 대기 인원</b>전체 900명</span></div><p class=\"ds-why\"><b>순번은 어떻게 정해질까?<span class=\"ds-chip\">1초에 50명 입장</span></b>누른 시각 순서로 줄에 서요.</p>",
+      "css": ".ds-figure{display:flex;align-items:flex-end;gap:14px;margin:0 0 10px;color:var(--text)}.ds-figure strong{font-family:var(--num);font-size:3rem;line-height:.9;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.ds-figure span{font-size:.8rem;color:var(--muted);line-height:1.45}.ds-figure span b{display:block;color:var(--text);font-size:.9rem}.ds-why{margin:0;padding:10px 14px;background:var(--why-bg);border:1px solid var(--why-line);border-radius:10px;font-size:.875rem;line-height:1.55;color:var(--text)}.ds-why b{display:block;color:var(--why-ink);font-weight:800;margin-bottom:2px}.ds-chip{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--card);border:1px solid var(--why-line);color:var(--text);font-size:.75rem;font-weight:700}"
+    },
+    {
+      "name": "Seat States",
+      "kind": "custom",
+      "description": "좌석 네 상태: 빈 좌석, 내 좌석, 선택 중, 예매 완료.",
+      "html": "<div class=\"ds-seats\"><button class=\"ds-seat\" aria-label=\"A1 빈 좌석\">1</button><button class=\"ds-seat ds-mine\" aria-label=\"A2 내 좌석\">2</button><button class=\"ds-seat ds-held\" disabled aria-label=\"A3 선택 중\">3</button><button class=\"ds-seat ds-res\" disabled aria-label=\"A4 예매 완료\">4</button></div>",
+      "css": ".ds-seats{display:flex;gap:5px}.ds-seat{width:32px;height:32px;padding:0;font:inherit;font-size:.7rem;font-weight:600;border-radius:7px 7px 3px 3px;border:1.5px solid var(--route-off);background:var(--card);color:var(--text);cursor:pointer}.ds-seat:hover:not(:disabled){border-color:var(--route)}.ds-seat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ds-mine{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:800;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--route)}.ds-held{background:var(--hold);border-color:var(--hold);color:#13233a;cursor:not-allowed}.ds-res{background:var(--line);border-color:var(--line);color:var(--muted);cursor:not-allowed}"
     }
   ],
   "narrative": {
-    "northStar": "투명한 계기판 (The Glass Dashboard)",
-    "overview": "이 화면은 계기판입니다. 남은 수량, 내 앞의 대기 인원, 좌석 하나하나의 상태처럼 서버 안에서 벌어지는 일이 장식 없이 그대로 보여야 합니다. 바탕은 옅은 회색, 그 위의 흰 패널은 가는 테두리로만 구분합니다. 색은 신호에만 씁니다: 인디고는 \"누를 수 있음 / 내 것\", 호박색은 \"다른 사람이 잡는 중\", 빨강은 \"실패\"입니다.\n\n밀도는 한 줄로 쌓이는 단일 컬럼(최대 720px)입니다. 휴대폰에서도 같은 흐름이 그대로 이어집니다. 글꼴은 운영체제 기본 글꼴(맑은 고딕 포함)을 쓰고, 다크 모드는 `prefers-color-scheme`으로 자동 전환됩니다.\n\n컴포넌트는 **또렷하고 확신 있게** 보입니다. 화면마다 핵심 행동(쿠폰 받기, 예매하기, 결제하기)은 꽉 찬 인디고 버튼 하나뿐이고, 나머지는 테두리 버튼이나 링크로 물러납니다.",
+    "northStar": "서울 지하철 안내판 (The Metro Signboard)",
+    "overview": "이 앱은 지하철 안내판처럼 읽힙니다. 예매 흐름(대기열 → 입장 → 좌석 선택 → 결제)은 하나의 노선이고, 회원의 현재 단계는 \"지금 여기\" 역입니다. 화면 위는 남색 안내판 머리띠가 차지하고, 그 아래 연회색 승강장 바탕에 흰 법랑 패널이 놓입니다. 노선 초록은 \"누를 수 있음 / 지나온 길 / 내 것\", 주황은 \"다른 사람이 잡는 중\", 빨강은 \"실패\"입니다.\n\n모든 쿠폰과 공연은 원형 역 번호 배지(C-01, S-03)로 코드화되고, 숫자가 답인 곳은 도로 표지판 계열 Overpass로 크게(tabular) 쓰고 라벨은 작게 붙입니다. 숫자 옆에는 따뜻한 주황 톤 '왜' 상자가 한 줄로 그 숫자가 왜 정확한지 설명합니다. 밀도는 휴대폰 우선의 단일 컬럼(최대 720px)이고, 데스크톱에서도 같은 흐름이 이어집니다.\n\n깊이는 평평합니다. 층은 바탕과 패널의 색 차이, 1px 헤어라인으로만 나누고, 그림자는 \"지금 여기\" 역과 내 좌석의 링 외곽선 두 곳에만 씁니다.",
     "keyCharacteristics": [
-      "그림자 없이 테두리(1px)와 색면만으로 층을 나눔",
-      "인디고 하나가 행동과 \"내 것\"을 동시에 표시",
-      "상태는 색 + 글자 라벨로 함께 표시 (범례, aria-label)",
-      "단일 컬럼 720px, 카드 그리드는 200px 이상 자동 채움",
-      "라이트/다크 토큰 쌍이 자동 전환"
+      "남색 머리띠가 셸을 소유하고, 공연 상세에서는 같은 남색이 화면 끝까지 펼쳐진 역 띠가 됨",
+      "4역 노선 스테퍼(한글 역명 + 영문 보조 표기)가 대기열·좌석·결제·결과 화면 상단에 반복",
+      "쿠폰 진행 막대도 같은 노선 문법(출발역 원, 지금 위치 점, 회색 종착역)",
+      "숫자는 Overpass 800 tabular, 라벨은 Pretendard 0.75~0.8rem",
+      "상태는 색 + 글자 라벨로 함께 표시 (범례, aria-label, 버튼 문구)",
+      "라이트/다크 토큰 쌍이 `:root` 변수로 자동 전환"
     ],
     "rules": [
-      { "name": "The One Signal Rule", "body": "인디고는 행동과 소유에만 씁니다. 장식용 인디고 면이나 제목 색으로 쓰지 않습니다.", "section": "colors" },
-      { "name": "The Paired Token Rule", "body": "새 색을 추가하면 라이트·다크 두 값을 `:root` 변수로 함께 정의합니다. 홀드 앰버처럼 하드코딩하지 않습니다.", "section": "colors" },
-      { "name": "The Number Leads Rule", "body": "숫자가 답인 곳(남은 수량, 내 앞 인원)은 숫자만 `<strong>`으로 굵게 해 문장 속에서 먼저 읽히게 합니다.", "section": "typography" },
-      { "name": "The Hairline Only Rule", "body": "층 구분은 `1px solid var(--line)`로 합니다. `box-shadow`를 추가하지 않습니다.", "section": "elevation" }
+      {
+        "name": "The Line Color Rule",
+        "body": "초록은 노선과 행동에만 씁니다. 지나온 길, 지금 역, 누를 버튼, 내 것. 장식 면이나 제목 색으로 쓰지 않습니다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Other Person Rule",
+        "body": "주황 면은 \"남이 잡는 중\"인 좌석에만 씁니다. 설명 상자는 옅은 `why-*` 톤으로 물러나 신호와 섞이지 않게 합니다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Token Rule",
+        "body": "새 색은 라이트·다크 두 값을 `:root` 변수로 함께 정의합니다. 하드코딩하지 않습니다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Number Plate Rule",
+        "body": "숫자가 답인 곳은 Overpass 800 tabular로 크게 쓰고, 바로 옆에 굵은 라벨 한 줄과 뮤트 설명을 작게 붙입니다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bilingual Station Rule",
+        "body": "노선의 역 이름은 한글이 주, 영문이 아래 작은 보조 표기입니다. 영문은 스크린리더에서 숨깁니다(`aria-hidden`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Ring Not Lift Rule",
+        "body": "층 구분은 `1px solid var(--line)`로 합니다. `box-shadow`는 흐림 없는 링 외곽선으로 위치·소유를 가리킬 때만 쓰고, 떠 보이게 하는 그림자나 그라데이션은 쓰지 않습니다.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "**Do** 새 색은 `index.css`의 `:root`와 다크 모드 블록에 쌍으로 추가하세요.",
-      "**Do** 화면마다 꽉 찬 인디고 버튼은 핵심 행동 하나에만 쓰세요.",
-      "**Do** 상태를 색으로 표시할 때는 글자 라벨(범례, `aria-label`, 버튼 문구)도 함께 주세요.",
-      "**Do** 좁은 화면 대응은 `flex-wrap`, `auto-fill` 그리드, 가로 스크롤로 하세요.",
-      "**Do** 포커스는 2px 인디고 외곽선(2px offset) 규칙을 따르세요."
+      "Do 새 색은 `index.css`의 `:root`와 다크 모드 블록에 쌍으로 추가하세요.",
+      "Do 단계가 있는 흐름에는 노선 스테퍼를, 진행률에는 노선형 진행 막대를 쓰세요. 새 선 모양을 만들지 마세요.",
+      "Do 숫자가 답인 곳은 Overpass 800 tabular로 크게, 라벨은 작게 붙이고, 필요하면 실측 수치 하나를 담은 왜 상자를 바로 아래에 두세요.",
+      "Do 새 쿠폰·공연 같은 항목에는 역 번호 배지(접두사 + 두 자리 번호)를 붙이세요.",
+      "Do 화면마다 꽉 찬 초록 버튼은 핵심 행동 하나에만 쓰세요.",
+      "Do 상태를 색으로 표시할 때는 글자 라벨(범례, `aria-label`, 버튼 문구)도 함께 주세요.",
+      "Do 포커스는 2px 외곽선(2px offset) 규칙을 따르세요. 남색 위에서는 흰색입니다.",
+      "Do 움직임은 `cubic-bezier(0.16, 1, 0.3, 1)` 감속 곡선을 쓰고, `prefers-reduced-motion`에서 끄세요."
     ],
     "donts": [
-      "**Don't** `box-shadow`나 그라데이션으로 층을 만들지 마세요. 헤어라인과 색면만 씁니다.",
-      "**Don't** 인디고를 장식이나 제목 색으로 쓰지 마세요.",
-      "**Don't** 단일 컬럼 720px 폭을 넘는 다단 레이아웃을 사용자 흐름에 넣지 마세요."
+      "Don't 흐린 그림자나 그라데이션으로 층을 만들지 마세요. 헤어라인과 색면만 쓰고, `box-shadow`는 위치·소유를 가리키는 링 외곽선에만 씁니다.",
+      "Don't 초록을 장식 면이나 제목 색으로 쓰지 마세요.",
+      "Don't 주황 면을 \"남이 잡는 중\" 이외의 뜻으로 쓰지 마세요.",
+      "Don't 단일 컬럼 720px 폭을 넘는 다단 레이아웃을 사용자 흐름에 넣지 마세요."
     ]
   }
 }

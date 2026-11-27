@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import './App.css'
-import { api } from './api'
+import { api, code } from './api'
 import ShowsPage from './ShowsPage'
 import PaymentResult from './PaymentResult'
 
@@ -9,6 +9,14 @@ const STRATEGIES = {
   'redis-lock': 'Redis 분산락',
   'db-lock': 'DB 비관적 락',
   none: '락 없음 (버그 재현)',
+}
+
+// 발급 방식마다 "왜 수량을 지키는지" 한 줄. 수치는 README 3단계 실측(100장/1000명, 중앙값).
+const WHY = {
+  'redis-atomic': 'Lua 스크립트 하나가 "이미 받았나? → 남았나? → 재고 -1"을 한 번에 처리해서 중간에 다른 요청이 끼어들 수 없어요. 실측: 100장 정확, 1,873ms.',
+  'redis-lock': 'Redis 락을 잡은 요청 하나만 발급하고, DB 커밋이 끝난 뒤에 락을 풀어요. 실측: 100장 정확, 6,187ms.',
+  'db-lock': '쿠폰 행을 SELECT ... FOR UPDATE로 잠가서, 다음 요청은 앞 요청이 커밋할 때까지 기다려요. 실측: 100장 정확, 2,440ms.',
+  none: '락이 없어서 여러 요청이 같은 남은 수량을 읽고 각자 발급해요. 실측: 100장 쿠폰에 1000장 발급.',
 }
 
 function LoginForm({ onLogin }) {
@@ -133,29 +141,36 @@ function App() {
   const received = new Set(mine.map((m) => m.couponId))
   const allUp = health && Object.values(health).every((s) => s === 'UP')
 
-  return (
-    <main>
-      <header>
-        <h1>선착순 쿠폰 · 예매</h1>
-        {auth && (
-          <div className="who">
-            <span>{auth.email}{auth.role === 'ADMIN' && <span className="badge">관리자</span>}</span>
-            <button className="link" onClick={logout}>로그아웃</button>
-          </div>
-        )}
-      </header>
+  const paymentPage = window.location.pathname.startsWith('/payment/')
 
-      {window.location.pathname.startsWith('/payment/') ? (
+  return (
+    <>
+    <header className="band">
+      <div className="band-inner">
+        <div className="band-top">
+          <h1><span className="brand-mark" aria-hidden="true" />선착순 쿠폰 · 예매</h1>
+          {auth && (
+            <div className="who">
+              <span>{auth.email}{auth.role === 'ADMIN' && <span className="badge">관리자</span>}</span>
+              <button className="link" onClick={logout}>로그아웃</button>
+            </div>
+          )}
+        </div>
+        {auth && !paymentPage && (
+          <nav className="tabs">
+            <button className={tab === 'coupons' ? 'active' : ''} aria-current={tab === 'coupons' ? 'page' : undefined} onClick={() => setTab('coupons')}>선착순 쿠폰</button>
+            <button className={tab === 'shows' ? 'active' : ''} aria-current={tab === 'shows' ? 'page' : undefined} onClick={() => setTab('shows')}>공연 예매</button>
+          </nav>
+        )}
+      </div>
+    </header>
+    <main>
+      {paymentPage ? (
         <PaymentResult auth={auth} />
       ) : !auth ? (
         <LoginForm onLogin={login} />
       ) : (
         <>
-          <nav className="tabs">
-            <button className={tab === 'coupons' ? 'active' : ''} onClick={() => setTab('coupons')}>선착순 쿠폰</button>
-            <button className={tab === 'shows' ? 'active' : ''} onClick={() => setTab('shows')}>공연 예매</button>
-          </nav>
-
           {tab === 'shows' ? (
             <ShowsPage auth={auth} onUnauthorized={logout} />
           ) : (
@@ -164,6 +179,10 @@ function App() {
 
           <section>
             <h2>지금 받을 수 있는 쿠폰</h2>
+            <p className="why">
+              <b>{strategy === 'none' ? '왜 수량보다 많이 나갈까?' : '왜 수량을 넘지 않을까?'}<span className="chip">{STRATEGIES[strategy]}</span></b>
+              {WHY[strategy]}
+            </p>
             {result && <p className="result" role="status">{result}</p>}
             {coupons.length === 0 && <p className="muted">아직 쿠폰이 없어요.</p>}
             <div className="grid">
@@ -172,11 +191,15 @@ function App() {
                 const mineAlready = received.has(c.id)
                 return (
                   <article key={c.id} className="card coupon">
-                    <h3>{c.name}</h3>
-                    <p className="muted">
-                      남은 수량 <strong>{c.remaining}</strong> / {c.totalQuantity}
-                    </p>
-                    <progress value={c.totalQuantity - c.remaining} max={c.totalQuantity} aria-label="발급된 비율" />
+                    <div className="title-row">
+                      <span className="code" aria-label={`쿠폰 번호 ${code('C', c.id)}`}>{code('C', c.id)}</span>
+                      <h3>{c.name}</h3>
+                    </div>
+                    <p className="count"><strong>{c.remaining}</strong><span>/ {c.totalQuantity}장 남음</span></p>
+                    <div className="meter" style={{ '--p': (c.totalQuantity - c.remaining) / c.totalQuantity }}>
+                      <progress value={c.totalQuantity - c.remaining} max={c.totalQuantity} aria-label="발급된 비율" />
+                      <span className="meter-now" aria-hidden="true" />
+                    </div>
                     <button className="primary" disabled={soldOut || mineAlready} onClick={() => issue(c)}>
                       {mineAlready ? '받은 쿠폰' : soldOut ? '소진' : '쿠폰 받기'}
                     </button>
@@ -218,11 +241,13 @@ function App() {
         </>
       )}
 
-      <footer title={health ? Object.entries(health).map(([k, v]) => `${k}: ${v}`).join(', ') : ''}>
-        {health === null ? '⚠ 서버에 연결할 수 없어요' : allUp ? '● 서버 정상' : '⚠ 일부 서버 연결 안 됨'}
-        {health && !allUp && ` (${Object.entries(health).filter(([, v]) => v !== 'UP').map(([k]) => k).join(', ')})`}
-      </footer>
     </main>
+    <footer title={health ? Object.entries(health).map(([k, v]) => `${k}: ${v}`).join(', ') : ''}>
+      <span className={`dot${allUp ? '' : ' bad'}`} aria-hidden="true" />
+      {health === null ? '서버에 연결할 수 없어요' : allUp ? '서버 정상' : '일부 서버 연결 안 됨'}
+      {health && !allUp && ` (${Object.entries(health).filter(([, v]) => v !== 'UP').map(([k]) => k).join(', ')})`}
+    </footer>
+    </>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
+import { Route } from './ShowsPage'
 
 // 토스 결제창이 돌려보내는 /payment/success, /payment/fail 화면.
 // 성공이어도 아직 결제 "인증"만 된 상태라, 서버에 승인을 요청해야 실제 결제와 예매가 끝난다.
@@ -24,6 +25,7 @@ export default function PaymentResult({ auth }) {
       {state.loading && <p>결제를 승인하는 중이에요...</p>}
       {state.order && (
         <>
+          <Route step={4} />
           <h2>예매 완료</h2>
           <p>{state.order.orderName}</p>
           <p className="muted">{state.order.amount.toLocaleString()}원 · 테스트 결제라 실제로 청구되지 않아요</p>

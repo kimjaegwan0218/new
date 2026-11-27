@@ -1,32 +1,73 @@
+/* 숫자·코드용 안내 표지 글꼴 (Overpass: 도로 표지판 Highway Gothic 계열, 라틴만). 한글은 Pretendard. */
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url("./assets/fonts/overpass-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20A9;
+}
+
+/* 서울 지하철 안내판: 남색 머리띠, 흰 법랑 패널, 노선 초록 = 행동·내 것, 주황 = 남이 잡는 중 */
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  font-family: 'Pretendard Variable', system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
   line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --num: 'Overpass', 'Pretendard Variable', system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
   color-scheme: light dark;
-  --bg: #f6f7f9;
+  --bg: #e9ecf1;
   --card: #ffffff;
-  --text: #1d2330;
-  --muted: #667085;
-  --line: #e3e6eb;
-  --accent: #3b5bdb;
+  --text: #13233a;
+  --muted: #55657a;
+  --line: #d3d9e1;
+  --band: #0b2a4a;
+  --band-text: #ffffff;
+  --band-muted: #b3c2d6;
+  --route: #00a84d;
+  --route-off: #c5ccd6;
+  --accent: #007a3d;
   --accent-text: #ffffff;
+  --hold: #ef7c1c;
+  --why-bg: #fff4ea;
+  --why-line: #f3c9a3;
+  --why-ink: #a2490c;
   --error: #c92a2a;
+  --ok: #00a84d;
+  --on-light: #13233a; /* 주황 좌석·흰 배지 위 글자: 두 모드 공통 */
   color: var(--text);
   background: var(--bg);
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+  scrollbar-color: var(--route-off) transparent;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16181d;
-    --card: #1f232a;
-    --text: #e8eaee;
-    --muted: #9aa3b2;
-    --line: #313743;
-    --accent: #748ffc;
-    --accent-text: #10131a;
+    --bg: #0d1626;
+    --card: #16223a;
+    --text: #e8edf5;
+    --muted: #9fb0c7;
+    --line: #2a3a55;
+    --band: #07101f;
+    --band-text: #ffffff;
+    --band-muted: #9fb0c7;
+    --route: #2bc46a;
+    --route-off: #34445f;
+    --accent: #2bc46a;
+    --accent-text: #04140b;
+    --hold: #f59f3a;
+    --why-bg: #2a1f14;
+    --why-line: #5c3f22;
+    --why-ink: #f7b77a;
     --error: #ff8787;
+    --ok: #2bc46a;
   }
 }
 
+::selection { background: var(--route); color: #fff; }
+
 body {
   margin: 0;
+  overflow-x: clip; /* 안내판 띠를 화면 끝까지 펼칠 때 가로 스크롤 방지 */
 }

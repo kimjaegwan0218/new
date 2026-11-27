@@ -1,10 +1,28 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api } from './api'
+import { api, code } from './api'
 import TossCheckout from './TossCheckout'
 
 const won = (n) => `${n.toLocaleString()}원`
 
 const STATUS_LABEL = { AVAILABLE: '빈 좌석', HELD: '다른 사람이 선택 중', RESERVED: '예매 완료' }
+
+// 서울 지하철 역명판처럼 한글 역 이름 아래 작은 영문
+const STEPS = [['대기열', 'Queue'], ['입장', 'Entry'], ['좌석 선택', 'Seats'], ['결제', 'Payment']]
+
+// 예매 단계를 지하철 노선처럼: 지난 역은 초록 실선, 지금 역은 크게. step=4면 모두 지남.
+export function Route({ step }) {
+  return (
+    <ol className="route" aria-label="예매 단계">
+      {STEPS.map(([name, en], i) => (
+        <li key={name} className={i < step ? 'done' : i === step ? 'now' : ''} aria-current={i === step ? 'step' : undefined}>
+          <span className="stop" aria-hidden="true" />
+          {name}
+          <small lang="en" aria-hidden="true">{en}</small>
+        </li>
+      ))}
+    </ol>
+  )
+}
 
 // 서버 시각 문자열(예: 2026-11-27T01:05:00)까지 남은 시간을 "4:59"처럼 보여 준다.
 function remaining(until, now) {
@@ -125,24 +143,60 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
     loadSeats()
   }
 
+  const step = checkout ? 3 : allowed ? 2 : 0
+  const firstExpiry = myHeld.map((s) => s.heldUntil).sort()[0]
+  const free = seats.filter((s) => s.status === 'AVAILABLE').length
+
   return (
-    <section>
-      <button className="link" onClick={onBack}>← 공연 목록</button>
-      <h2>{show.title}</h2>
-      <p className="muted">{new Date(show.startsAt).toLocaleString()} · 1석 {won(show.price)}</p>
+    <section className="detail">
+      <div className="station">
+        <button className="link back" onClick={onBack}>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+          공연 목록
+        </button>
+        <div className="title-row">
+          <span className="code" aria-label={`공연 번호 ${code('S', show.id)}`}>{code('S', show.id)}</span>
+          <div>
+            <h2>{show.title}</h2>
+            <p className="muted">{new Date(show.startsAt).toLocaleString()} · 1석 {won(show.price)}</p>
+          </div>
+        </div>
+      </div>
+      <Route step={step} />
 
       {!queue && <p>대기열에 들어가는 중...</p>}
       {queue?.status === 'WAITING' && (
-        <div className="card waiting" role="status">
-          <p className="big">내 앞에 <strong>{queue.rank - 1}</strong>명</p>
-          <p className="muted">전체 대기 {queue.total}명 · 순서가 되면 자동으로 좌석 화면이 열려요. 새로고침해도 순번은 유지돼요.</p>
-        </div>
+        <>
+          <div className="figure" role="status">
+            <strong>{queue.rank - 1}</strong>
+            <span><b>내 앞 대기 인원</b>전체 {queue.total}명 · 차례가 되면 좌석 화면이 자동으로 열려요</span>
+          </div>
+          <p className="why">
+            <b>순번은 어떻게 정해질까?<span className="chip">1초에 50명 입장</span></b>
+            누른 시각 순서로 Redis 줄(ZSET)에 서요. 다시 눌러도 순번은 그대로예요.
+          </p>
+        </>
       )}
 
       {allowed && (
         <>
-          <p className="muted">입장 완료 · 좌석은 한 사람당 4석까지, 선택 후 5분 안에 결제해야 해요.</p>
+          {firstExpiry ? (
+            <div className="figure">
+              <strong>{remaining(firstExpiry, now)}</strong>
+              <span><b>좌석 유지 시간</b>0이 되면 다시 빈 좌석이 돼요</span>
+            </div>
+          ) : (
+            <div className="figure">
+              <strong>{free}</strong>
+              <span><b>남은 빈 좌석</b>전체 {seats.length}석 · 한 사람당 4석까지</span>
+            </div>
+          )}
+          <p className="why">
+            <b>왜 한 좌석에 한 명만 잡힐까?<span className="chip">1000명 동시 → 1명 성공</span></b>
+            "비어 있으면 가져간다" UPDATE 한 줄이라 먼저 도착한 1명만 성공해요.
+          </p>
           {message && <p className="result" role="status">{message}</p>}
+          <div className="card seat-panel">
           <div className="stage">무대</div>
           <div className="seatmap">
             {rows.map(([row, list]) => (
@@ -169,25 +223,20 @@ function ShowDetail({ show, auth, onBack, onUnauthorized }) {
             <span><i className="seat held" /> 선택 중</span>
             <span><i className="seat reserved" /> 예매 완료</span>
           </div>
+          <p className="muted rules">좌석을 누르면 5분간 내 좌석으로 잡혀요. 다시 누르면 취소돼요.</p>
+          </div>
 
+          {myReserved.length > 0 && <p className="result">예매 완료: {myReserved.map((s) => s.seatNo).join(', ')}</p>}
+          {checkout && <TossCheckout order={checkout} onClose={() => setCheckout(null)} />}
           {myHeld.length > 0 && !checkout && (
-            <div className="card pay-summary">
-              <ul className="mine">
-                {myHeld.map((s) => (
-                  <li key={s.id}>
-                    <span>{s.seatNo}</span>
-                    <span className="muted">남은 시간 {remaining(s.heldUntil, now)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="row total">
-                <span>합계 <strong>{won(show.price * myHeld.length)}</strong> ({myHeld.length}석)</span>
-                <button className="primary" onClick={startPayment}>결제하기</button>
+            <div className="paybar">
+              <div className="paybar-info">
+                <span>{myHeld.map((s) => s.seatNo).join(', ')} · {myHeld.length}석</span>
+                <strong>{won(show.price * myHeld.length)}</strong>
               </div>
+              <button className="primary" onClick={startPayment}>결제하기</button>
             </div>
           )}
-          {checkout && <TossCheckout order={checkout} onClose={() => setCheckout(null)} />}
-          {myReserved.length > 0 && <p>예매 완료: {myReserved.map((s) => s.seatNo).join(', ')}</p>}
         </>
       )}
     </section>
@@ -224,8 +273,11 @@ export default function ShowsPage({ auth, onUnauthorized }) {
         <div className="grid">
           {shows.map((s) => (
             <article key={s.id} className="card coupon">
-              <h3>{s.title}</h3>
-              <p className="muted">{new Date(s.startsAt).toLocaleString()} · 1석 {won(s.price)}</p>
+              <div className="title-row">
+                <span className="code" aria-label={`공연 번호 ${code('S', s.id)}`}>{code('S', s.id)}</span>
+                <h3>{s.title}</h3>
+              </div>
+              <p className="meta">{new Date(s.startsAt).toLocaleString()}<br />1석 {won(s.price)}</p>
               <button className="primary" onClick={() => setSelected(s)}>예매하기</button>
             </article>
           ))}
