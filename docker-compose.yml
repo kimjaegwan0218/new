@@ -1,4 +1,5 @@
-﻿# MySQL과 Redis를 PC에 설치하지 않고 Docker로 띄운다: docker compose up -d
+# 개발: MySQL과 Redis만 띄운다          → docker compose up -d
+# 전체(화면+백엔드+DB+Redis)를 띄운다   → docker compose --profile app up -d --build  (http://localhost:8088)
 services:
   mysql:
     image: mysql:8.4
@@ -11,11 +12,42 @@ services:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucoupon", "-pcoupon"]
+      interval: 5s
+      retries: 20
 
   redis:
     image: redis:7.4
     ports:
       - "6379:6379"
+
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/coupon
+      SPRING_DATASOURCE_USERNAME: coupon
+      SPRING_DATASOURCE_PASSWORD: coupon
+      SPRING_DATA_REDIS_HOST: redis
+      # 값은 .env 파일에서 읽는다 (.env.example 참고). 비어 있으면 개발용 기본값(공개 테스트 키)을 쓴다.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-please-override-in-production-0123456789}
+      TOSS_CLIENT_KEY: ${TOSS_CLIENT_KEY:-test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm}
+      TOSS_SECRET_KEY: ${TOSS_SECRET_KEY:-test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6}
+      APP_ADMINEMAIL: ${ADMIN_EMAIL:-admin@example.com}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+    ports:
+      - "8088:80"
+    depends_on:
+      - backend
 
 volumes:
   mysql-data:

@@ -1,5 +1,7 @@
 # 선착순 쿠폰 서비스
 
+[![CI](https://github.com/kimjaegwan0218/new/actions/workflows/ci.yml/badge.svg)](https://github.com/kimjaegwan0218/new/actions/workflows/ci.yml)
+
 쿠폰 100장에 수많은 사용자가 동시에 몰려도 **정확히 100장만** 발급되도록 만드는 프로젝트입니다.
 동시성 제어(DB 락, Redis 분산락, Redis 원자 연산), 대기열, 부하 테스트 수치를 단계별로 쌓아갑니다.
 
@@ -33,6 +35,16 @@ docker-compose.yml  MySQL(3307), Redis(6379)
    ```
 4. 브라우저에서 http://localhost:5173 을 열면 backend, mysql, redis 모두 "연결됨"이 보여야 합니다.
 
+## 전체를 Docker로 실행하기
+Java·Node 없이 Docker만으로 화면·백엔드·MySQL·Redis를 한 번에 띄웁니다.
+```
+docker compose --profile app up -d --build
+```
+브라우저에서 http://localhost:8088 을 엽니다. (nginx가 화면을 주고 `/api` 요청은 백엔드 컨테이너로 넘깁니다.)
+- `docker compose up -d` 만 하면 지금처럼 MySQL과 Redis만 뜹니다 (개발용).
+- 설정은 환경변수로 넣습니다. `.env.example`을 `.env`로 복사해 채우세요 (`.env`는 커밋되지 않음). 비워 두면 개발용 기본값(토스 공개 테스트 키 등)을 씁니다.
+- 끄기: `docker compose --profile app down` (데이터는 `mysql-data` 볼륨에 남습니다)
+
 ## 로그인과 관리자 계정
 - 화면에서 "회원가입"을 누르고 이메일과 8자 이상 비밀번호로 가입하면 바로 로그인됩니다.
 - **관리자**: `admin@example.com`으로 가입한 계정이 관리자(ADMIN)가 되어 쿠폰을 만들 수 있습니다.
@@ -60,7 +72,8 @@ gradlew.bat test
 - [x] 3. 동시성 해결 단계별 적용과 성능 비교
 - [x] 4. 로그인, 화면 다듬기
 - [x] 5. 대기열, 좌석 티켓팅 확장
-- [ ] 6. k6 부하 테스트 수치, 배포
+- [x] 6-1. k6 부하 테스트 수치, Docker로 전체 실행, CI(GitHub Actions)
+- [ ] 6-2. 배포
 
 ## 2단계 결과: 초과 발급 버그 재현
 
@@ -173,3 +186,48 @@ DB는 같은 행의 UPDATE를 한 번에 하나씩 처리하므로, 1000명이 �
 |---|---|
 | `TOSS_CLIENT_KEY` | 클라이언트 키 (`test_gck_…` / 운영 `live_gck_…`). 브라우저에 공개돼도 되는 키 |
 | `TOSS_SECRET_KEY` | 시크릿 키 (`test_gsk_…` / 운영 `live_gsk_…`). **서버에만 두고 절대 커밋하지 않기** |
+
+## 6단계 부하 테스트 결과 (k6)
+
+`load-test/` 폴더의 k6 스크립트로 Docker로 띄운 전체 서비스(`docker compose --profile app`)에 실제 HTTP 요청을 보냈습니다.
+1000명의 테스트 계정이 각자 로그인 토큰을 갖고 **동시에 한 번씩** 요청합니다 (k6 가상 사용자 1000명).
+
+측정 환경: Intel i9-10900F(20스레드), RAM 32GB, Windows 10 + Docker Desktop. k6·백엔드·MySQL·Redis가 **모두 PC 한 대**에서 돌았으므로
+서로 CPU를 나눠 쓴 값입니다. 절대값보다 전략 사이의 **순서와 차이**를 보세요.
+
+### 쿠폰 100장에 1000명 동시 요청 (전략마다 3회, 중앙값)
+| 전략 | 요청 수 | RPS | p95 | p99 | 발급 수 | 에러 |
+|---|---|---|---|---|---|---|
+| redis-atomic | 1000 | **756** | **1.12s** | **1.16s** | 100 (3회 모두) | 0 |
+| db-lock | 1000 | 620 | 1.45s | 1.51s | 100 (3회 모두) | 0 |
+| redis-lock | 1000 | 373 | 2.40s | 2.46s | 100 (3회 모두) | 0 |
+| none (락 없음, 1회) | 1000 | 85 | 10.97s | 11.45s | **1000 (초과 발급)** | 0 |
+
+- 에러 = 200(발급)·409(소진)가 아닌 응답. 모든 실행에서 0건이었습니다.
+- p95가 1초를 넘는 이유: 1000개 요청이 거의 같은 순간에 도착해서 서버(Tomcat 스레드 200개, DB 커넥션 10개) 앞에 줄을 서기 때문입니다. 실제 트래픽처럼 퍼져서 들어오면 훨씬 짧아집니다.
+- 락이 없는 쪽이 가장 느린 이유: 1000건 모두 같은 쿠폰 행을 UPDATE하려고 DB 행 잠금에서 기다리기 때문입니다 (결과도 틀림).
+
+### 좌석 5개에 1000명 (대기열 → 좌석 잡기)
+| 항목 | 결과 |
+|---|---|
+| 좌석 잡기 성공 | 5명 (좌석마다 정확히 1명, A1~A5 모두 HELD) / 나머지 995명은 409 |
+| 좌석 잡기 응답 p95 / p99 | 8.3ms / 41.5ms |
+| 대기열 입장까지 기다린 시간 p95 | 19.2s (초당 50명 입장 → 1000명이 약 20초에 걸쳐 들어옴) |
+| 전체 요청 (순번 확인 포함) | 15,460건, 에러 0 |
+
+대기열이 들어오는 인원을 초당 50명으로 고르게 나눠 주기 때문에, 1000명이 몰려도 좌석 API는 수 ms 안에 응답합니다.
+
+### 직접 돌려 보기
+```
+docker compose --profile app up -d --build
+docker run --rm --network new_default -v "${PWD}/load-test:/scripts" grafana/k6 run -e PASSWORD=테스트용비밀번호 -e STRATEGY=redis-atomic /scripts/coupon.js
+docker run --rm --network new_default -v "${PWD}/load-test:/scripts" grafana/k6 run -e PASSWORD=테스트용비밀번호 /scripts/ticket.js
+```
+- 테스트 계정 `lt-1@loadtest.test` ~ `lt-1000@loadtest.test`와 관리자 `loadtest-admin@loadtest.test`를 만들어 씁니다.
+  쿠폰·공연을 만들려면 관리자가 필요하므로, 부하 테스트 동안은 `ADMIN_EMAIL=loadtest-admin@loadtest.test`로 백엔드를 띄웠습니다.
+- 끝나면 이 계정들과 `loadtest …` 쿠폰·공연을 지우세요 (측정 후 모두 지웠습니다).
+
+## CI
+GitHub에 push하거나 PR을 열면 GitHub Actions(`.github/workflows/ci.yml`)가 돌립니다.
+- 백엔드: MySQL 8.4·Redis 7.4 컨테이너를 띄우고 `./gradlew test` (PC에서는 H2로 돌던 테스트를 진짜 MySQL에서 확인)
+- 프론트: `npm ci` → `npm run lint` → `npm run build`
