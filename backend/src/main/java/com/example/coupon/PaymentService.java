@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -14,6 +16,8 @@ import org.springframework.web.server.ResponseStatusException;
 // 토스 HTTP 호출 동안 DB 트랜잭션을 열어 두지 않으려고 @Transactional 대신 짧은 TransactionTemplate 블록을 쓴다.
 @Service
 public class PaymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
     static final int PAY_MINUTES = 10; // 결제창에서 머무를 수 있는 시간 (토스 승인 제한도 10분)
 
@@ -73,23 +77,45 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "결제가 승인되지 않았어요 (" + e.getMessage() + ")");
         }
 
-        // 승인됐다. 좌석을 확정하고, 그 사이 좌석을 잃었으면 결제를 취소(환불)한다.
-        Boolean reserved = tx.execute(s -> {
-            List<Long> ids = order.seatIdList();
-            if (seats.reserve(ids, memberId) != ids.size()) {
-                s.setRollbackOnly();
-                return false;
-            }
-            PaymentOrder o = orders.findByOrderId(orderId).orElseThrow();
-            o.done(paymentKey);
-            return true;
-        });
+        // 승인됐다(돈이 나갔다). 좌석을 확정하고, 그 사이 좌석을 잃었거나 DB 오류가 나면 결제를 취소(환불)한다.
+        Boolean reserved;
+        try {
+            reserved = tx.execute(s -> {
+                List<Long> ids = order.seatIdList();
+                if (seats.reserve(ids, memberId) != ids.size()) {
+                    s.setRollbackOnly();
+                    return false;
+                }
+                PaymentOrder o = orders.findByOrderId(orderId).orElseThrow();
+                o.done(paymentKey);
+                return true;
+            });
+        } catch (RuntimeException e) {
+            log.error("결제 승인 후 좌석 확정 실패 orderId={} paymentKey={}", orderId, paymentKey, e);
+            reserved = false;
+        }
         if (!Boolean.TRUE.equals(reserved)) {
-            toss.cancel(paymentKey, "좌석 선택 시간이 지나 예매할 수 없음");
-            finish(orderId, PaymentOrder.Status.CANCELED, paymentKey, "좌석을 잃어 결제를 취소함");
+            refund(orderId, paymentKey);
             throw new ResponseStatusException(HttpStatus.CONFLICT, "좌석 선택 시간이 지나 결제를 취소했어요. 다시 선택해 주세요");
         }
         return orders.findByOrderId(orderId).orElseThrow();
+    }
+
+    // 환불이 실패해도 "돈은 나갔는데 아무 기록 없음"이 되지 않게, 수동 환불이 필요하다고 주문과 로그에 남긴다.
+    private void refund(String orderId, String paymentKey) {
+        try {
+            toss.cancel(paymentKey, "좌석 선택 시간이 지나 예매할 수 없음");
+        } catch (RuntimeException e) {
+            log.error("자동 환불 실패, 수동 환불 필요 orderId={} paymentKey={}", orderId, paymentKey, e);
+            try {
+                finish(orderId, PaymentOrder.Status.FAILED, paymentKey, "환불 실패 - 수동 환불 필요: " + e.getMessage());
+            } catch (RuntimeException dbError) {
+                log.error("주문 상태 저장도 실패 orderId={}", orderId, dbError); // 이 로그가 마지막 기록
+            }
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "결제는 됐지만 예매를 확정하지 못했어요. 자동 환불에 실패해 직접 환불해 드릴게요 (주문번호 " + orderId + ")");
+        }
+        finish(orderId, PaymentOrder.Status.CANCELED, paymentKey, "좌석을 잃어 결제를 취소함");
     }
 
     public Map<String, Object> view(PaymentOrder o) {

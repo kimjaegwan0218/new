@@ -15,10 +15,13 @@ server:
   error:
     include-message: always   # 409/404 응답에 "쿠폰이 모두 소진됐어요" 같은 이유를 담는다
 app:
-  admin-email: admin@example.com   # 이 이메일로 가입하면 ADMIN(쿠폰 만들기 가능)이 된다
+  # 관리자 계정은 가입이 아니라 서버 시작 때 이 값으로 만든다 (AdminAccount). 비밀번호가 없으면 만들지 않는다.
+  admin-email: ${ADMIN_EMAIL:admin@example.com}
+  admin-password: ${ADMIN_PASSWORD:}
   jwt:
-    # 개발용 기본값. 운영에서는 반드시 환경변수 JWT_SECRET(32자 이상)으로 바꿔야 한다.
-    secret: ${JWT_SECRET:dev-only-secret-please-override-in-production-0123456789}
+    # 기본값을 두지 않는다: 공개된 값으로 서명하면 누구나 관리자 토큰을 만들 수 있다.
+    # 환경변수 JWT_SECRET(32자 이상)이 없으면 서버가 시작되지 않는다.
+    secret: ${JWT_SECRET}
   queue:
     batch-size: 50   # 1초마다 대기열에서 입장시키는 인원
   toss:

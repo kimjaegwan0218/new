@@ -76,18 +76,25 @@ class AuthTest {
                         .contentType(MediaType.APPLICATION_JSON).content(coupon))
                 .andExpect(status().isForbidden());
 
-        // 테스트 설정에는 app.admin-email이 없어 기본값 admin@example.com이 관리자다.
-        String admin = token(signup("admin@example.com", "password123").andReturn().getResponse().getContentAsString(),
-                "admin@example.com");
+        String admin = adminToken();
         mvc.perform(post("/api/coupons").header("Authorization", "Bearer " + admin)
                         .contentType(MediaType.APPLICATION_JSON).content(coupon))
                 .andExpect(status().isOk());
     }
 
     @Test
+    void 회원가입으로는_관리자가_될_수_없다() throws Exception {
+        // 관리자 이메일은 이미 시작 때 만들어져 가입이 막히고, 다른 이메일은 항상 USER다.
+        signup("admin@example.com", "password123").andExpect(status().isConflict());
+        signup("ADMIN@Example.com", "password123").andExpect(status().isConflict());
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body("admin@example.com", "admin-password-for-tests")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"));
+    }
+
+    @Test
     void 로그인한_회원이_쿠폰을_받으면_내_쿠폰함에_보인다() throws Exception {
-        String admin = token(signup("admin@example.com", "password123").andReturn().getResponse().getContentAsString(),
-                "admin@example.com");
+        String admin = adminToken();
         String couponRes = mvc.perform(post("/api/coupons").header("Authorization", "Bearer " + admin)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"내쿠폰\",\"totalQuantity\":5}"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -106,13 +113,10 @@ class AuthTest {
         return mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON).content(body(email, password)));
     }
 
-    // 가입 응답에 토큰이 없으면(이미 가입됨) 로그인해서 받아온다.
-    private String token(String signupResponse, String email) throws Exception {
-        if (signupResponse.contains("token")) {
-            return token(signupResponse);
-        }
+    // 관리자는 테스트 설정(app.admin-email/admin-password)으로 서버 시작 때 만들어져 있다.
+    private String adminToken() throws Exception {
         return token(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content(body(email, "password123"))).andReturn().getResponse().getContentAsString());
+                .content(body("admin@example.com", "admin-password-for-tests"))).andReturn().getResponse().getContentAsString());
     }
 
     private String token(String response) throws Exception {

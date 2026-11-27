@@ -10,6 +10,8 @@ spring:
 coupon:
   redis-prefix: "test:coupon:"   # 개발 서버의 Redis 키와 섞이지 않게
 app:
+  admin-email: admin@example.com
+  admin-password: admin-password-for-tests
   jwt:
     secret: test-secret-for-unit-tests-only-0123456789abcdef
   queue:

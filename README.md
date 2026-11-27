@@ -22,9 +22,11 @@ docker-compose.yml  MySQL(3307), Redis(6379)
    ```
    docker compose up -d
    ```
-2. 백엔드 실행
+2. 백엔드 실행. 로그인 토큰 서명 키와 관리자 비밀번호를 환경변수로 넣어야 합니다 (`JWT_SECRET`이 없으면 서버가 켜지지 않음).
    ```
    cd backend
+   $env:JWT_SECRET = "아무도 모르는 32자 이상 문자열"     # 맥/리눅스: export JWT_SECRET=...
+   $env:ADMIN_PASSWORD = "관리자 비밀번호(8자 이상)"      # 처음 한 번만 필요. 관리자 계정을 만들 때 씀
    gradlew.bat bootRun        # 맥/리눅스는 ./gradlew bootRun
    ```
 3. 프론트 실행
@@ -42,16 +44,17 @@ docker compose --profile app up -d --build
 ```
 브라우저에서 http://localhost:8088 을 엽니다. (nginx가 화면을 주고 `/api` 요청은 백엔드 컨테이너로 넘깁니다.)
 - `docker compose up -d` 만 하면 지금처럼 MySQL과 Redis만 뜹니다 (개발용).
-- 설정은 환경변수로 넣습니다. `.env.example`을 `.env`로 복사해 채우세요 (`.env`는 커밋되지 않음). 비워 두면 개발용 기본값(토스 공개 테스트 키 등)을 씁니다.
+- 설정은 환경변수로 넣습니다. `.env.example`을 `.env`로 복사해 채우세요 (`.env`는 커밋되지 않음). `JWT_SECRET`은 꼭 채워야 백엔드가 켜지고, 토스 키는 비워 두면 공개 테스트 키를 씁니다.
 - 끄기: `docker compose --profile app down` (데이터는 `mysql-data` 볼륨에 남습니다)
 
 ## 로그인과 관리자 계정
 - 화면에서 "회원가입"을 누르고 이메일과 8자 이상 비밀번호로 가입하면 바로 로그인됩니다.
-- **관리자**: `admin@example.com`으로 가입한 계정이 관리자(ADMIN)가 되어 쿠폰을 만들 수 있습니다.
-  다른 이메일을 쓰려면 `backend/src/main/resources/application.yml`의 `app.admin-email`을 바꾸세요.
+- **관리자**: 회원가입으로는 관리자가 될 수 없습니다 (이메일 확인이 없어 아무나 먼저 가입하면 관리자가 되기 때문).
+  백엔드가 켜질 때 환경변수 `ADMIN_EMAIL`(기본 `admin@example.com`)과 `ADMIN_PASSWORD`(8자 이상)로 관리자 계정을 한 번 만듭니다.
+  이미 있는 계정은 건드리지 않으므로, 비밀번호를 바꾸려면 DB에서 그 계정을 지우고 다시 시작하세요.
 - 로그인하면 서버가 JWT 토큰(1시간 유효)을 주고, 화면은 이후 요청마다 `Authorization: Bearer 토큰`을 붙입니다.
   1시간이 지나면 다시 로그인해야 합니다 (리프레시 토큰은 아직 없음).
-- 운영에 올릴 때는 환경변수 `JWT_SECRET`(32자 이상)을 꼭 따로 설정하세요. 설정 파일의 값은 개발용입니다.
+- 토큰 서명 키 `JWT_SECRET`(32자 이상)은 설정 파일에 기본값이 없습니다. 공개된 값으로 서명하면 누구나 관리자 토큰을 만들 수 있기 때문입니다.
 
 | API | 누가 |
 |---|---|
@@ -220,11 +223,10 @@ DB는 같은 행의 UPDATE를 한 번에 하나씩 처리하므로, 1000명이 �
 ### 직접 돌려 보기
 ```
 docker compose --profile app up -d --build
-docker run --rm --network new_default -v "${PWD}/load-test:/scripts" grafana/k6 run -e PASSWORD=테스트용비밀번호 -e STRATEGY=redis-atomic /scripts/coupon.js
-docker run --rm --network new_default -v "${PWD}/load-test:/scripts" grafana/k6 run -e PASSWORD=테스트용비밀번호 /scripts/ticket.js
+docker run --rm --network new_default -v "${PWD}/load-test:/scripts" grafana/k6 run -e PASSWORD=테스트용비밀번호 -e ADMIN_PASSWORD=관리자비밀번호 -e STRATEGY=redis-atomic /scripts/coupon.js
+docker run --rm --network new_default -v "${PWD}/load-test:/scripts" grafana/k6 run -e PASSWORD=테스트용비밀번호 -e ADMIN_PASSWORD=관리자비밀번호 /scripts/ticket.js
 ```
-- 테스트 계정 `lt-1@loadtest.test` ~ `lt-1000@loadtest.test`와 관리자 `loadtest-admin@loadtest.test`를 만들어 씁니다.
-  쿠폰·공연을 만들려면 관리자가 필요하므로, 부하 테스트 동안은 `ADMIN_EMAIL=loadtest-admin@loadtest.test`로 백엔드를 띄웠습니다.
+- 테스트 계정 `lt-1@loadtest.test` ~ `lt-1000@loadtest.test`를 만들어 쓰고, 쿠폰·공연은 백엔드의 관리자 계정(`ADMIN_EMAIL`/`ADMIN_PASSWORD`)으로 로그인해 만듭니다.
 - 끝나면 이 계정들과 `loadtest …` 쿠폰·공연을 지우세요 (측정 후 모두 지웠습니다).
 
 ## CI

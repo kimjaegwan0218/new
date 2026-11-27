@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,16 +25,14 @@ public class AuthController {
     private final CouponRepository coupons;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
-    private final String adminEmail;
 
     public AuthController(MemberRepository members, IssuedCouponRepository issued, CouponRepository coupons,
-            PasswordEncoder encoder, JwtService jwt, @Value("${app.admin-email:admin@example.com}") String adminEmail) {
+            PasswordEncoder encoder, JwtService jwt) {
         this.members = members;
         this.issued = issued;
         this.coupons = coupons;
         this.encoder = encoder;
         this.jwt = jwt;
-        this.adminEmail = adminEmail;
     }
 
     record AuthRequest(@NotBlank @Email String email, @NotBlank @Size(min = 8, max = 72) String password) {}
@@ -48,8 +45,8 @@ public class AuthController {
         if (members.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 가입된 이메일이에요");
         }
-        Member.Role role = email.equalsIgnoreCase(adminEmail) ? Member.Role.ADMIN : Member.Role.USER;
-        return tokenFor(members.save(new Member(email, encoder.encode(req.password()), role)));
+        // 가입은 항상 일반 회원. 관리자는 AdminAccount가 서버 시작 때 만든다.
+        return tokenFor(members.save(new Member(email, encoder.encode(req.password()), Member.Role.USER)));
     }
 
     @PostMapping("/api/auth/login")

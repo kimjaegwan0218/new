@@ -39,6 +39,9 @@ class PaymentTest {
     @Autowired
     JdbcTemplate jdbc;
 
+    @Autowired
+    PaymentOrderRepository orderRepo;
+
     @MockitoBean
     TossClient toss;
 
@@ -117,6 +120,24 @@ class PaymentTest {
         assertThatThrownBy(() -> payments.confirm("pk_5", order.getOrderId(), 15000, 1L)).hasMessageContaining("취소");
         verify(toss).cancel(eq("pk_5"), anyString());
         assertThat(seatRepo.findById(seats.get(0)).orElseThrow().getHeldBy()).isEqualTo(2L);
+    }
+
+    @Test
+    void 좌석을_잃었는데_환불까지_실패하면_수동_환불이_필요하다고_기록한다() {
+        hold(1L, 0);
+        PaymentOrder order = payments.createOrder(show, seats.subList(0, 1), 1L);
+        doAnswer(inv -> {
+            jdbc.update("update seat set held_until = ? where id = ?", LocalDateTime.now().minusSeconds(1), seats.get(0));
+            shows.hold(show, seats.get(0), 2L);
+            return null;
+        }).when(toss).confirm(anyString(), anyString(), anyLong());
+        doThrow(new TossClient.TossException("PROVIDER_ERROR", "토스 오류")).when(toss).cancel(anyString(), anyString());
+
+        assertThatThrownBy(() -> payments.confirm("pk_6", order.getOrderId(), 15000, 1L)).hasMessageContaining("직접 환불");
+        PaymentOrder saved = orderRepo.findByOrderId(order.getOrderId()).orElseThrow();
+        assertThat(saved.getStatus()).isEqualTo(PaymentOrder.Status.FAILED);
+        assertThat(saved.getFailReason()).contains("수동 환불 필요");
+        assertThat(saved.getPaymentKey()).isEqualTo("pk_6");
     }
 
     private void hold(Long member, int... indexes) {

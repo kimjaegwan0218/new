@@ -20,7 +20,10 @@ public class JwtService {
     private final SecretKey key;
 
     public JwtService(@Value("${app.jwt.secret}") String secret) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)); // 32바이트 미만이면 여기서 시작이 실패한다
+        if (secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("환경변수 JWT_SECRET에 32자 이상의 비밀값을 넣어 주세요");
+        }
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public String create(Member member) {
