@@ -124,4 +124,10 @@ class CouponServiceTest {
         pool.shutdown();
         return (System.nanoTime() - start) / 1_000_000;
     }
+
+    // redis-atomic은 Redis 재고 키가 없을 때만 DB를 읽는다. 없는 쿠폰은 그때 404가 나야 한다.
+    @Test
+    void 없는_쿠폰을_redis_atomic으로_요청하면_404() {
+        assertThatThrownBy(() -> redisIssuer.issueAtomic(999_999L, 1L)).hasMessageContaining("쿠폰이 없어요");
+    }
 }

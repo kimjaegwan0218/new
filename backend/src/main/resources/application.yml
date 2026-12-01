@@ -14,6 +14,22 @@ spring:
 server:
   error:
     include-message: always   # 409/404 응답에 "쿠폰이 모두 소진됐어요" 같은 이유를 담는다
+  tomcat:
+    mbeanregistry:
+      enabled: true   # Tomcat 스레드 사용량을 지표로 내보낸다
+# 지표(Prometheus)는 서비스 포트(8080)가 아니라 관리 포트(8081)로만 연다.
+# 8081은 Docker 안에서 Prometheus만 접근하고, 화면(nginx)이나 PC 밖으로는 열지 않는다.
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true   # p95/p99를 Prometheus에서 계산할 수 있게 구간별 개수를 낸다
 app:
   # 관리자 계정은 가입이 아니라 서버 시작 때 이 값으로 만든다 (AdminAccount). 비밀번호가 없으면 만들지 않는다.
   admin-email: ${ADMIN_EMAIL:admin@example.com}

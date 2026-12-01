@@ -72,9 +72,11 @@ public class RedisCouponIssuer {
 
     // 전략 redis-atomic: 락 없이 Lua 스크립트 한 번으로 판정하고, 통과한 요청만 DB에 기록한다.
     public void issueAtomic(Long couponId, Long userId) {
-        Coupon coupon = service.get(couponId); // 없는 쿠폰이면 404
+        // DB는 재고 키가 없을 때만 읽는다. 소진·중복으로 거절되는 대부분의 요청이 DB 커넥션을 쓰지 않게 하려고.
+        // (모니터링에서 redis-atomic인데도 DB 커넥션 대기가 190개까지 쌓이는 것을 보고 고친 부분)
         Long r = take(couponId, userId);
         if (r == 3) {
+            Coupon coupon = service.get(couponId); // 없는 쿠폰이면 여기서 404
             // 재고 키가 없다 (쿠폰을 만들 때 Redis가 꺼져 있었거나 Redis 데이터가 날아감). DB 기준으로 한 번 채운다.
             // 누가 먼저 채웠으면 그 값을 쓴다. 숫자가 조금 낡아도 DB의 수량 조건(increaseIssued)이 초과 발급을 막는다.
             redis.opsForValue().setIfAbsent(stockKey(couponId),

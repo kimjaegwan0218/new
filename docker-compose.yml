@@ -1,5 +1,6 @@
 # 개발: MySQL과 Redis만 띄운다          → docker compose up -d
 # 전체(화면+백엔드+DB+Redis)를 띄운다   → docker compose --profile app up -d --build  (http://localhost:8088)
+# 모니터링(Prometheus+Grafana)도 띄운다 → docker compose --profile app --profile monitoring up -d  (Grafana http://localhost:3000)
 services:
   mysql:
     image: mysql:8.4
@@ -49,6 +50,49 @@ services:
       - "8088:80"
     depends_on:
       - backend
+
+  # ---- 모니터링: 지표 수집(Prometheus)과 그래프(Grafana). 지표 포트(백엔드 8081)는 PC 밖으로 열지 않는다. ----
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:11.4.0
+    environment:
+      # 로컬 개발용: 로그인 없이 읽기만 가능. PC 밖으로는 열지 않는다.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/coupon-load.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+
+  redis-exporter:
+    profiles: ["monitoring"]
+    image: oliver006/redis_exporter:v1.67.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+
+  mysql-exporter:
+    profiles: ["monitoring"]
+    image: prom/mysqld-exporter:v0.16.0
+    command: ["--mysqld.address=mysql:3306", "--mysqld.username=root"]
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: root   # docker-compose의 개발용 root 비밀번호
+    depends_on:
+      mysql:
+        condition: service_healthy
 
 volumes:
   mysql-data:

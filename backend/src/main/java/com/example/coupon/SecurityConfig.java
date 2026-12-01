@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -28,13 +29,16 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtService jwt) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtService jwt,
+            @Value("${management.server.port:8081}") int managementPort) throws Exception {
         return http
                 // 쿠키 세션이 아니라 Authorization 헤더 토큰을 쓰므로 CSRF 공격 대상이 아니다.
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/health", "/api/auth/**", "/error").permitAll()
+                        // 관리 포트(지표)는 밖으로 열지 않는 포트라 로그인 없이 Prometheus가 읽게 한다
+                        .requestMatchers(req -> req.getLocalPort() == managementPort).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/shows/*/queue").authenticated() // 내 순번은 로그인해야 안다
                         .requestMatchers(HttpMethod.GET, "/api/coupons/**", "/api/shows/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/coupons", "/api/shows").hasRole("ADMIN")

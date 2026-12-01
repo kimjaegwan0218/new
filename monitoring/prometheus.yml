@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  # 백엔드 지표 (관리 포트 8081). Docker로 띄운 백엔드와 PC에서 bootRun한 백엔드 둘 다 시도한다 (켜진 쪽만 UP).
+  - job_name: backend
+    scrape_interval: 1s   # 부하 테스트가 몇 초 만에 끝나서 1초마다 읽는다
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["backend:8081", "host.docker.internal:8081"]
+  - job_name: redis
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+  - job_name: mysql
+    static_configs:
+      - targets: ["mysql-exporter:9104"]
